@@ -10,8 +10,8 @@ Cada conta tem seu próprio espaço para login, histórico e extensões. Assim, 
 
 ## Primeiros passos
 
-1. No Windows 64 bits, extraia o pacote **PokeIdleDeck-win-x64.zip** em uma pasta sua. O ZIP de código-fonte do GitHub é destinado a quem vai compilar o programa.
-2. Abra **PokeIdleDeck.exe** dentro da pasta extraída. Mantenha os arquivos que vieram junto com ele.
+1. No Windows 10 ou 11 de 64 bits, abra **Nexo-Setup-x64.exe** e clique em **Instalar**. Mantenha a conexão com a internet para baixar o WebView2 caso seja necessário. O .NET já vem incluído.
+2. Abra **Nexo PokeIdle Deck** pelo menu Iniciar. Se recebeu a versão portátil **PokeIdleDeck-win-x64.zip**, extraia a pasta inteira e abra **PokeIdleDeck.exe**. O ZIP de código-fonte do GitHub é destinado a quem vai compilar o programa.
 3. Clique em **Ligar todas** ou no botão ao lado de uma conta para abrir só aquela.
 4. Entre no jogo em cada conta. Se quiser guardar o acesso, selecione a conta e abra **Login automático** no painel direito. O site ainda pode pedir uma verificação manual.
 
@@ -43,6 +43,8 @@ Use apenas extensões de confiança. Elas podem acessar a página de login. O **
 
 ## Como manter seus acessos
 
+O instalador usa uma pasta de dados separada em `%LOCALAPPDATA%\PokeIdleDeck`. Ele não importa contas, extensões ou senhas da versão portátil. Desinstalar o aplicativo preserva esses dados para uma futura reinstalação.
+
 Na versão portátil, preserve a pasta **data** e o arquivo **portable.flag** ao atualizar. Antes de trocar arquivos, encerre o Nexo e faça uma cópia privada da pasta. Os acessos salvos têm proteção vinculada ao usuário do Windows. Em outro computador, pode ser preciso entrar novamente.
 
 **Nunca envie a pasta data para o GitHub nem compartilhe seu perfil de navegador.**
@@ -59,6 +61,8 @@ Com o SDK do .NET 10 e o WebView2 instalados no Windows, abra o PowerShell na ra
 ```
 
 O script compila o programa, executa os testes básicos e cria o pacote em `artifacts`. Para testar a interface, execute `.\scripts\test-desktop.ps1`.
+
+Para gerar o instalador em uma cópia limpa do projeto, use o Inno Setup 7 e execute `.\scripts\installer.ps1 -Compiler 'C:\caminho\ISCC.exe'`. A saída é `artifacts\Nexo-Setup-x64.exe`.
 
 [Arquitetura](ARQUITETURA.md) · [Validação](VALIDACAO.md) · [Solução de problemas](TROUBLESHOOTING.md) · [Créditos](THIRD-PARTY-NOTICES.md)
 
