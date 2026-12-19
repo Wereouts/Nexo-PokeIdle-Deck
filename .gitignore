@@ -1,0 +1,17 @@
+.research/
+.nuget/
+**/bin/
+**/obj/
+artifacts/
+data/
+*.user
+*.suo
+.vs/
+*.lnk
+*.db*
+*.crx
+*.zip
+*.log
+*.pfx
+.env*
+HANDOFF-CODEX.txt

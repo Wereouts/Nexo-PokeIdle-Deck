@@ -1,0 +1,65 @@
+﻿<p align="center"><img src="src/Deck.Desktop/Assets/Nexo.png" width="80" alt="Símbolo do Nexo"></p>
+
+# Nexo • PokeIdle Deck
+
+O **Nexo** reúne até quatro contas do [PokeIdle](https://pokeidle.io/) em uma única janela no Windows. Você pode acompanhar as quatro lado a lado, ampliar uma delas para jogar e voltar à grade sem abrir o jogo de novo.
+
+Cada conta tem seu próprio espaço para login, histórico e extensões. Assim, você pode usar a Conta 1 para o personagem principal e deixar as outras três à vista.
+
+![Tela inicial do Nexo com a lista de contas à esquerda, quatro espaços no centro e controles à direita](docs/grade.png)
+
+## Primeiros passos
+
+1. No Windows 64 bits, extraia o pacote **PokeIdleDeck-win-x64.zip** em uma pasta sua. O ZIP de código-fonte do GitHub é destinado a quem vai compilar o programa.
+2. Abra **PokeIdleDeck.exe** dentro da pasta extraída. Mantenha os arquivos que vieram junto com ele.
+3. Clique em **Ligar todas** ou no botão ao lado de uma conta para abrir só aquela.
+4. Entre no jogo em cada conta. Se quiser guardar o acesso, selecione a conta e abra **Login automático** no painel direito. O site ainda pode pedir uma verificação manual.
+
+Se o programa pedir o WebView2, instale o [componente da Microsoft](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/) que exibe o jogo dentro da janela.
+
+## Onde clicar
+
+| Quero… | Como fazer |
+| --- | --- |
+| Ver todas as contas | Clique em **Grade** na barra inferior. |
+| Ampliar uma conta | Dê dois cliques no título dela. Use **Sair do foco** para voltar. |
+| Voltar das ferramentas | Clique em **Voltar ao jogo** ou pressione **Esc**. |
+| Saber qual conta usa mais memória | Compare os valores em **MB** ao lado de cada nome. Para ver o total, abra **Desempenho**. |
+| Reduzir o uso de memória | Use **Otimizar abertas**. O resultado varia conforme o jogo e o computador. |
+| Desligar uma conta | Clique no quadrado ao lado do nome. O histórico fica salvo. |
+| Fechar de vez | Use **Encerrar aplicativo**. Dependendo da configuração, o X só envia o Nexo para a bandeja. |
+
+![Painel de desempenho com dados de uma sessão de teste](docs/desempenho.png)
+
+## Extensões por conta
+
+Em **Extensões**, escolha a conta no seletor. **Nesta conta** mostra o que já está disponível. Cada cartão tem controles para ativar, desativar e remover a extensão daquela conta.
+
+![Seletor de conta e cartões de extensões de demonstração](docs/extensoes.png)
+
+Para aproveitar uma extensão compatível já instalada no Chrome ou no Edge, abra **Biblioteca do PC**. Se você já tem os arquivos extraídos, use **Adicionar pasta**. A opção **Lojas** abre a busca no navegador.
+
+Use apenas extensões de confiança. Elas podem acessar a página de login. O **/hunt** é de terceiros e não acompanha o código do Nexo. Veja [como funciona a compatibilidade](EXTENSOES.md).
+
+## Como manter seus acessos
+
+Na versão portátil, preserve a pasta **data** e o arquivo **portable.flag** ao atualizar. Antes de trocar arquivos, encerre o Nexo e faça uma cópia privada da pasta. Os acessos salvos têm proteção vinculada ao usuário do Windows. Em outro computador, pode ser preciso entrar novamente.
+
+**Nunca envie a pasta data para o GitHub nem compartilhe seu perfil de navegador.**
+
+As imagens usam contas de teste. O Nexo é um projeto independente. A conexão e a atividade no jogo dependem do site, da rede e do estado do computador.
+
+<details>
+<summary>Para quem quer compilar ou contribuir</summary>
+
+Com o SDK do .NET 10 e o WebView2 instalados no Windows, abra o PowerShell na raiz do projeto e execute
+
+```powershell
+.\scripts\build.ps1 -Publish
+```
+
+O script compila o programa, executa os testes básicos e cria o pacote em `artifacts`. Para testar a interface, execute `.\scripts\test-desktop.ps1`.
+
+[Arquitetura](ARQUITETURA.md) · [Validação](VALIDACAO.md) · [Solução de problemas](TROUBLESHOOTING.md) · [Créditos](THIRD-PARTY-NOTICES.md)
+
+</details>

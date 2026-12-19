@@ -1,0 +1,131 @@
+<Window x:Class="Deck.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="PokeIdle Deck Ultimate" Width="1440" Height="920" MinWidth="1050" MinHeight="680" WindowStartupLocation="CenterScreen" Style="{StaticResource {x:Type Window}}">
+ <DockPanel Background="{DynamicResource Bg}">
+  <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" Padding="8,2">
+   <DockPanel>
+    <Button Content="☰" Click="ToggleLeft" ToolTip="Mostrar ou ocultar contas" Padding="8,3"/>
+    <StackPanel Orientation="Horizontal" x:Name="Layouts">
+     <Button Content="▦  Grade" Tag="Grade" Click="Navigate" Padding="8,4"/>
+     <Button Content="◧  Principal" Tag="Principal" Click="Navigate" Padding="8,4"/>
+     <Button Content="▤" Tag="Cinema" ToolTip="Principal em cima e três miniaturas abaixo" Click="Navigate" Padding="10,4"/>
+     <Button Content="▥" Tag="Colunas" ToolTip="Quatro colunas" Click="Navigate" Padding="10,4"/>
+     <Button Content="☷" Tag="Linhas" ToolTip="Quatro linhas" Click="Navigate" Padding="10,4"/>
+     <Button Content="□  Foco" Tag="Abas" Click="Navigate" Padding="8,4"/>
+     <Button Content="↔  Ajustar" Tag="Personalizado" Click="Navigate" Padding="8,4"/>
+    </StackPanel>
+    <Button DockPanel.Dock="Right" Content="Detalhes  ›" Click="ToggleRight" Padding="9,3"/>
+    <ComboBox DockPanel.Dock="Right" x:Name="ProfileChoice" Width="136" SelectionChanged="ProfileChanged"/>
+    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource Muted}"><Run Text="{Binding Memory,Mode=OneWay}"/>   CPU <Run Text="{Binding Cpu,Mode=OneWay}"/></TextBlock>
+    <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" FontSize="11" Margin="12,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+   </DockPanel>
+  </Border>
+  <Border x:Name="LeftRail" Width="222" Background="{DynamicResource Panel}" Padding="9">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+     <Button Content="AFK   •   Bandeja" Click="Afk"/>
+     <Button Content="Encerrar aplicativo" Click="Exit" Background="Transparent"/>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <StackPanel Orientation="Horizontal" Margin="6,7,0,19">
+      <Image Source="Assets/Nexo.png" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <StackPanel Margin="10,0,0,0">
+       <TextBlock Text="NEXO" FontWeight="Black" FontSize="23" FontFamily="Segoe UI"/>
+       <TextBlock Text="P O K E I D L E   D E C K" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+      </StackPanel>
+     </StackPanel>
+     <Border CornerRadius="10" BorderThickness="1" BorderBrush="#7464CD" Margin="2,0,2,12" Padding="11">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#363165"/><GradientStop Color="#1C294B" Offset=".58"/><GradientStop Color="#12434B" Offset="1"/></LinearGradientBrush></Border.Background>
+      <StackPanel><TextBlock Text="DECK   /   POKEIDLE" Foreground="#CEC7FF" FontSize="10" FontWeight="SemiBold"/>
+       <TextBlock Text="Principal" FontWeight="Bold" Foreground="White" FontSize="18" Margin="0,3,0,8"/>
+       <TextBlock x:Name="PowerCount" Foreground="#6DE9C6" FontWeight="SemiBold"/></StackPanel>
+     </Border>
+     <StackPanel x:Name="AccountList"/>
+     <Button x:Name="GroupPower" Click="StartAll" Margin="3,10,3,2"/>
+     <TextBlock Text="{Binding Connected}" Margin="7,7,0,22" Foreground="{DynamicResource Muted}"/>
+     <TextBlock Text="FERRAMENTAS" Margin="7,0,0,5" FontSize="10" Foreground="{DynamicResource Muted}"/>
+     <Button Content="◎   Contas e saúde" Tag="Monitoramento" Click="Navigate"/>
+     <Button Content="⌁   Desempenho" Tag="Dashboard" Click="Navigate"/>
+     <Button Content="≡   Logs" Tag="Logs" Click="Navigate"/>
+     <Button Content="◇   Extensões" Tag="Extensões" Click="Navigate"/>
+     <Button Content="⚙   Configurações" Tag="Configurações" Click="Navigate"/>
+
+    </StackPanel></ScrollViewer>
+   </DockPanel>
+  </Border>
+  <Border DockPanel.Dock="Right" x:Name="RightRail" Width="218" Background="{DynamicResource Panel}" Padding="12">
+   <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+    <StackPanel x:Name="Inspector">
+     <TextBlock Text="CONTA SELECIONADA" FontSize="10" Margin="4,10" Foreground="{DynamicResource Muted}"/>
+     <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="21" Margin="4" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" Margin="4"/>
+     <TextBlock Text="{Binding Uptime}" Margin="4,0,4,12" ToolTip="Tempo de conexão WebSocket"/>
+     <Button x:Name="SelectedPower" Click="PowerClick" FontWeight="SemiBold"/>
+     <UniformGrid Columns="2" x:Name="Actions"/>
+     <Button Content="Login automático" Click="EditLogin"/>
+     <TextBlock Text="{Binding LoginStatus}" TextWrapping="Wrap" Margin="4" FontSize="11"/>
+     <Button Content="Otimizar conta" Click="Optimize" ToolTip="Limpa cache em disco e solicita menor uso de memória por 15 segundos"/>
+     <TextBlock Text="ZOOM DO JOGO" Margin="4,24,4,6" FontSize="10" Foreground="{DynamicResource Muted}"/>
+     <UniformGrid Columns="3"><Button Content="−" Tag="-1" Click="Zoom"/><Button Content="Auto" Tag="0" Click="Zoom"/><Button Content="+" Tag="1" Click="Zoom"/></UniformGrid>
+     <TextBlock x:Name="ZoomLabel" Margin="4"/>
+     <TextBlock Text="ÚLTIMO ERRO" Margin="4,22,4,6" FontSize="10" Foreground="{DynamicResource Muted}"/>
+     <TextBlock Text="{Binding LastError}" TextWrapping="Wrap" Margin="4"/>
+     <Button Content="Histórico da conta" Click="History"/>
+    </StackPanel>
+    <TextBlock Text="DECK COMPLETO" FontSize="10" Margin="4,24,4,6" Foreground="{DynamicResource Muted}"/>
+    <TextBlock Text="{Binding Uptime}" Margin="4"/>
+    <Button Content="Desempenho" Tag="Dashboard" Click="Navigate"/>
+    <Button Content="Otimizar abertas" Tag="all" Click="Optimize"/>
+    <Button Content="Reiniciar todas" Click="RestartAll"/>
+   </StackPanel></ScrollViewer>
+  </Border>
+  <Grid Margin="3">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <DockPanel x:Name="ToolHeader" Margin="7,9,7,10">
+    <Button x:Name="ReturnButton" Click="BackToGame" Background="#5344BA" Foreground="White" BorderBrush="#A79AFF" Padding="14,9" ToolTip="Restaurar a última visualização do jogo">
+     <StackPanel Orientation="Horizontal">
+      <TextBlock Text="←  Voltar ao jogo" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <Border Background="#39000000" CornerRadius="4" Padding="5,2" Margin="12,0,0,0"><TextBlock Text="Esc" FontSize="11"/></Border>
+     </StackPanel>
+    </Button>
+    <TextBlock x:Name="PageTitle" VerticalAlignment="Center" FontSize="21" Margin="14,0" FontWeight="SemiBold"/>
+   </DockPanel>
+   <Grid Grid.Row="1">
+    <Grid x:Name="DeckPanel"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><StackPanel x:Name="AccountTabs" Orientation="Horizontal"/><Grid x:Name="AccountGrid" Grid.Row="1"/></Grid>
+    <ScrollViewer x:Name="DashboardPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel>
+     <Border Style="{StaticResource Card}"><StackPanel><DockPanel><TextBlock Text="Memória privada • histórico local" FontSize="18"/><ComboBox x:Name="PeriodChoice" DockPanel.Dock="Right" HorizontalAlignment="Right" Width="130" SelectionChanged="PeriodChanged"/></DockPanel><TextBlock x:Name="ChartSummary" Foreground="{DynamicResource Muted}" Margin="0,8"/><Canvas x:Name="Chart" Height="180" Background="{DynamicResource Bg}" SizeChanged="ChartResized"/><TextBlock Text="Amostras históricas a cada ≥30 s; pontos do gráfico são médias por intervalo." Foreground="{DynamicResource Muted}" Margin="0,8"/></StackPanel></Border>
+     <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="{Binding Details}" TextWrapping="Wrap"/><TextBlock Text="{Binding Recommendation}" Margin="0,15,0,5" TextWrapping="Wrap" Foreground="{DynamicResource Accent}"/><StackPanel Orientation="Horizontal"><Button Content="Aplicar Econômico" Click="ApplyEco"/><Button Content="Voltar ao Normal" Click="ApplyNormal"/><Button Content="Nova linha de base" Click="ResetBaseline"/></StackPanel></StackPanel></Border>
+     <DataGrid x:Name="ProcessTable" ItemsSource="{Binding Processes}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="220" Background="White" Foreground="#172536" Margin="4"><DataGrid.Columns><DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="75"/><DataGridTextColumn Header="Processo" Binding="{Binding Role}" Width="*"/><DataGridTextColumn Header="Privada (MB)" Binding="{Binding PrivateMb, StringFormat=F1}" Width="110"/><DataGridTextColumn Header="CPU (%)" Binding="{Binding Cpu, StringFormat=F2}" Width="90"/><DataGridTextColumn Header="Threads" Binding="{Binding Threads}" Width="90"/><DataGridTextColumn Header="Handles" Binding="{Binding Handles}" Width="90"/></DataGrid.Columns></DataGrid>
+     <Button Content="Exportar diagnóstico local" Click="ExportDiagnostics" HorizontalAlignment="Left"/>
+    </StackPanel></ScrollViewer>
+    <Grid x:Name="LogsPanel" Visibility="Collapsed"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><WrapPanel><ComboBox x:Name="LogAccount" Width="110" SelectionChanged="LogFilterChanged"/><ComboBox x:Name="LogLevel" Width="140" SelectionChanged="LogFilterChanged"/><TextBox x:Name="LogSearch" Width="200" TextChanged="LogSearchChanged" ToolTip="Buscar no texto do log"/><Button Content="Exportar TXT" Click="ExportLogs" Tag="txt"/><Button Content="Exportar JSON" Click="ExportLogs" Tag="json"/><Button Content="Limpar painel" Click="ClearLogs"/></WrapPanel><TextBox x:Name="LogText" Grid.Row="1" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/></Grid>
+    <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel MaxWidth="820" HorizontalAlignment="Left">
+     <GroupBox Header="Comportamento"><StackPanel><CheckBox x:Name="CloseTray" Content="Botão X minimiza para a bandeja"/><CheckBox x:Name="MinTray" Content="Minimizar envia para a bandeja"/><CheckBox x:Name="LightTheme" Content="Tema claro"/><CheckBox x:Name="StartWithWindows" Content="Iniciar ao entrar no Windows (usuário atual)"/><CheckBox x:Name="AutoOptimize" Content="Autorizar troca automática Normal → Econômico ao superar a linha de base"/><TextBlock Text="A troca automática altera apenas a frequência da telemetria. Pode ser revertida pelo seletor de perfil." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/></StackPanel></GroupBox>
+     <GroupBox Header="Quatro contas fixas"><StackPanel x:Name="AccountSettingsPanel"/></GroupBox>
+     <GroupBox Header="Dados e retenção"><StackPanel><WrapPanel><TextBlock Text="Logs (dias)" VerticalAlignment="Center"/><TextBox x:Name="LogDays" Width="65"/><TextBlock Text="Histórico (dias)" VerticalAlignment="Center" Margin="15,0,0,0"/><TextBox x:Name="HistoryDays" Width="65"/></WrapPanel><TextBlock Text="Retenção de logs alterada na próxima inicialização. A exportação não inclui cookies nem perfis." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/><WrapPanel><Button Content="Backup SQLite" Click="Backup"/><Button Content="Exportar configurações" Click="ExportSettings"/><Button Content="Importar configurações" Click="ImportSettings"/><Button Content="Verificar integridade" Click="Integrity"/></WrapPanel></StackPanel></GroupBox>
+     <GroupBox Header="Layout personalizado"><StackPanel><TextBlock Text="Arraste os divisores da grade personalizada. Ordem dos slots (ex.: 1,2,3,4):"/><TextBox x:Name="OrderText"/><Button Content="Salvar configuração e layout" Click="SaveSettings" HorizontalAlignment="Left"/></StackPanel></GroupBox>
+     <TextBlock Text="O deck mantém os controles abertos em segundo plano. A atividade do jogo depende do site e do Runtime e ainda requer teste autenticado. Suspender uma conta interrompe sua atividade. O computador precisa permanecer ligado e acordado." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="8"/>
+    </StackPanel></ScrollViewer>
+    <Grid x:Name="ExtensionsPanel" Visibility="Collapsed">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="194"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource Card}" Padding="10,16"><StackPanel>
+      <TextBlock Text="CONTA DO JOGO" Foreground="{DynamicResource Muted}" Margin="5,0,0,6" FontSize="11"/>
+      <ComboBox x:Name="ExtAccount" SelectionChanged="ExtSelected"/>
+      <TextBlock Text="pokeidle.io" Margin="6,4,0,20" Foreground="{DynamicResource Muted}"/>
+      <Button x:Name="MyExt" Click="ExtTab" Tag="0" Content="Nesta conta"/>
+      <Button x:Name="LibraryExt" Click="ExtTab" Tag="1" Content="Biblioteca do PC"/>
+      <Button x:Name="StoreExt" Click="ExtTab" Tag="2" Content="Lojas"/>
+      <TextBlock Text="Use apenas extensões de confiança. Elas podem ler e alterar páginas do jogo, inclusive o login." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="6,24,6,0"/>
+     </StackPanel></Border>
+     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,6">
+      <StackPanel>
+       <WrapPanel><TextBlock x:Name="ExtTitle" FontSize="20" FontWeight="SemiBold" Margin="4,4,20,8"/><Button Content="＋ Adicionar pasta" Click="ChooseExtension"/></WrapPanel>
+       <TextBlock x:Name="ExtHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="5,6,5,12"/>
+       <DockPanel><Button DockPanel.Dock="Right" Content="Buscar" Click="ExtSearch"/><TextBox x:Name="ExtQuery" KeyDown="ExtKey" TextChanged="ExtFilter"/></DockPanel>
+       <WrapPanel x:Name="ExtCards" Margin="0,10"/>
+      </StackPanel>
+     </ScrollViewer>
+    </Grid>
+   </Grid>
+  </Grid>
+ </DockPanel>
+</Window>

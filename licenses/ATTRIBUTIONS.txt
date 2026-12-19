@@ -1,0 +1,23 @@
+Serilog 4.3.0 and Serilog.Sinks.File 7.0.0
+Copyright (c) Serilog Contributors
+Licensed under Apache License 2.0 (Apache-2.0.txt).
+Source: https://github.com/serilog/serilog
+Source: https://github.com/serilog/serilog-sinks-file
+
+SQLitePCLRaw 3.0.5
+Copyright 2014-2026 SourceGear, LLC
+Licensed under Apache License 2.0 (Apache-2.0.txt).
+Source: https://github.com/ericsink/SQLitePCL.raw
+
+Microsoft.Data.Sqlite 10.0.16
+Copyright (c) Microsoft Corporation. All rights reserved.
+MIT (Microsoft.Data.Sqlite-LICENSE.txt).
+
+Microsoft.Web.WebView2 1.0.3650.58
+See WebView2-LICENSE.txt and WebView2-NOTICE.txt.
+
+.NET and WindowsDesktop 10.0.16
+See dotnet-LICENSE.txt, WindowsDesktop-LICENSE.txt, dotnet-THIRD-PARTY-NOTICES.txt.
+
+SQLite 3.53.4
+Public domain (SQLite-LICENSE.txt).
