@@ -53,11 +53,13 @@ public partial class MainWindow : Window
         menu.Items.Add("Encerrar completamente",null,(_,_)=>Dispatcher.Invoke(Quit));
         menu.Opening+=(_,_)=> { foreach(var s in Model.Accounts) statuses[s.Account.Slot-1].Text=$"{s.Name}: {s.State} • reiniciar"; usage.Text=$"{Model.Memory} · CPU {Model.Cpu}"; };
         AddButton(Actions,"Reiniciar",()=>Current.Restart());
-        AddButton(Actions,"Som",()=>{if(Current.Browser?.CoreWebView2 is {} c){c.IsMuted=!c.IsMuted;Model.Status=c.IsMuted?"Som desligado":"Som ligado";}return Task.CompletedTask;},"Ativar ou silenciar a conta");
+        selectedSound.Click+=(_,_)=>ToggleSound(Current);
+        Actions.Children.Add(selectedSound);
         var back=new Button {Content="Sair do foco"}; back.Click+=(_,_)=>ShowSection(previous.ToString());AccountTabs.Children.Add(back);
         RightRail.Visibility=Visibility.Visible;
         if(settings.Layout is DeckLayout.Monitoramento or DeckLayout.Dashboard)settings.Layout=DeckLayout.Grade;
-        LoadSettingsFields(); ApplyTheme(); ready=true; ShowSection(settings.Layout.ToString());
+        optimizationTimer.Tick+=async(_,_)=>await OptimizeOpen(true,true);
+        LoadSettingsFields(); ScheduleOptimization(); ApplyTheme(); ready=true; ShowSection(settings.Layout.ToString());
         KeyDown+=(_,e)=>{
             if(e.Key==Key.Escape && ToolHeader.IsVisible && Keyboard.Modifiers==ModifierKeys.None)
             {
@@ -76,20 +78,149 @@ public partial class MainWindow : Window
         };
     }
     private AccountSession Current => Model.Accounts[Model.Settings.SelectedSlot-1];
-    private bool optimizing;
-    private async void Optimize(object sender,RoutedEventArgs e)
+    private readonly Button selectedSound=new();
+    internal readonly Dictionary<AccountSession,Button> soundButtons=[];
+    private void ToggleAllSound(object sender,RoutedEventArgs e)=>ToggleSound(null);
+    private void ToggleSound(AccountSession? account)
     {
-        if(optimizing)return;
-        var accounts=Model.Accounts.Where(a=>a.Browser?.CoreWebView2!=null &&
-            (((Button)sender).Tag as string=="all" || a==Current)).ToArray();
-        if(accounts.Length==0){Model.Status="Inicie a conta primeiro.";return;}
+        bool mute=account!=null?!account.Account.Muted:!Model.Accounts.All(a=>a.Account.Muted);
+        foreach(var a in Model.Accounts.Where(a=>account==null || a==account))
+        {
+            try { a.SetMuted(mute); }
+            catch(Exception ex) { Model.Status=$"Falha ao ajustar o som de {a.Name}: {ex.GetType().Name}"; }
+        }
+        RefreshSound();
+        Model.Save();
+    }
+    private void RefreshSound()
+    {
+        static void Paint(Button button,bool muted,string label,string tip)
+        {
+            button.Content=(muted?"🔇":"🔊")+label;
+            button.ToolTip=tip;
+            System.Windows.Automation.AutomationProperties.SetName(button,tip);
+            button.SetResourceReference(Button.ForegroundProperty,muted?"Accent":"Fg");
+        }
+        foreach(var (account,b) in soundButtons)
+            Paint(b,account.Account.Muted,"",(account.Account.Muted?"Ativar som de ":"Silenciar ")+account.Name);
+        bool muted=Current.Account.Muted;
+        Paint(selectedSound,muted,muted?" Ativar":" Mutar",muted?"Ativar som da conta":"Silenciar conta");
+        int count=Model.Accounts.Count(a=>a.Account.Muted);
+        Paint(MuteAll,count==4,count==4?" Ativar som de todas":count==0?" Silenciar todas":$" Silenciar todas · {count}/4",
+            count==4?"Ativar som nas quatro contas":"Silenciar as quatro contas, incluindo as desligadas");
+    }
+
+    private Dictionary<int,long>? MemorySnapshot()
+    {
+        try
+        {
+            if(Model.Manager.Environment is not {} env)return null;
+            var snapshot=new Dictionary<int,long>();
+            foreach(int id in env.GetProcessInfos().Select(p=>(int)p.ProcessId).Append(Environment.ProcessId).Distinct())
+            {
+                using var process=System.Diagnostics.Process.GetProcessById(id);
+                snapshot[id]=process.PrivateMemorySize64;
+            }
+            return snapshot;
+        }
+        catch(Exception){return null;}
+    }
+    private static string MemoryResult(Dictionary<int,long>? before,Dictionary<int,long>? after)
+    {
+        if(before==null || after==null || !before.Keys.ToHashSet().SetEquals(after.Keys))
+            return "Medição indisponível ou processos alterados.";
+        var start=Math.Round(before.Values.Sum()/1048576d);
+        var end=Math.Round(after.Values.Sum()/1048576d);
+        return $"Privada do deck\n{start} → {end} MB · {(end==start?"estável":$"{end-start:+0;-0} MB")}";
+    }
+    private bool optimizing;
+    internal readonly System.Windows.Threading.DispatcherTimer optimizationTimer=new();
+    private void LoadOptimization()
+    {
+        ScheduledOptimization.IsChecked=Model.Settings.ScheduledOptimization;
+        OptimizationMinutes.Text=Model.Settings.OptimizationMinutes.ToString();
+        IntervalFeedback.Text="";
+    }
+    private void ScheduleOptimization()
+    {
+        optimizationTimer.Stop();
+        if(exiting)return;
+        if(!Model.Settings.ScheduledOptimization)
+        {
+            OptimizationSchedule.Text="Automática desligada";
+            return;
+        }
+        int minutes=Model.Settings.OptimizationMinutes;
+        optimizationTimer.Interval=TimeSpan.FromMinutes(minutes);
+        optimizationTimer.Start();
+        OptimizationSchedule.Text=$"A cada {minutes} min · próxima às {DateTime.Now.AddMinutes(minutes):HH:mm}";
+    }
+    private bool ReadOptimization(DeckSettings settings)
+    {
+        if(!int.TryParse(OptimizationMinutes.Text,out var minutes) || minutes is <1 or >1440)
+        {
+            IntervalFeedback.Text="Digite um número inteiro de 1 a 1440.";
+            OptimizationMinutes.Focus();
+            return false;
+        }
+        settings.ScheduledOptimization=ScheduledOptimization.IsChecked==true;
+        settings.OptimizationMinutes=minutes;
+        IntervalFeedback.Text="";
+        return true;
+    }
+    internal void ApplyOptimization(object sender,RoutedEventArgs e)
+    {
+        if(!ReadOptimization(Model.Settings))return;
+        ScheduleOptimization();
+        Model.Save();
+        IntervalFeedback.Text=OptimizationSchedule.Text;
+    }
+    private async void Optimize(object sender,RoutedEventArgs e)=>
+        await OptimizeOpen(((Button)sender).Tag as string=="all",false);
+    internal async Task OptimizeOpen(bool all,bool automatic)
+    {
+        if(optimizing || exiting)return;
+        var accounts=Model.Accounts.Where(a=>a.Browser?.CoreWebView2!=null && (all || a==Current)).ToArray();
+        MemoryChange.Text="";
+        if(accounts.Length==0)
+        {
+            OptimizationMessage.Text=all?"Nenhuma conta aberta.":"Ligue a conta primeiro.";
+            ScheduleOptimization();
+            return;
+        }
         optimizing=true;
-        Model.Status="Otimizando por 15 segundos…";
-        try { await Run(async()=>{
-            await Task.WhenAll(accounts.Select(a=>a.Optimize()));
-            Model.Status=$"Cache limpo em {accounts.Length} conta(s). Meta de memória restaurada.";
-        }); }
-        finally { optimizing=false; }
+        ScheduleOptimization();
+        OptimizeAll.IsEnabled=OptimizeOne.IsEnabled=false;
+        OptimizationProgress.Visibility=Visibility.Visible;
+        var button=all?OptimizeAll:OptimizeOne;
+        var label=button.Content;
+        button.Content="Otimizando…";
+        var origin=automatic?"Automática":"Manual";
+        var scope=accounts.Length==1?accounts[0].Name:$"{accounts.Length} contas";
+        OptimizationMessage.Text=Model.Status=$"Otimizando {scope}… Aguarde cerca de 15 s.";
+        try
+        {
+            var before=MemorySnapshot();
+            var results=await Task.WhenAll(accounts.Select(async (a,i)=>{
+                try { return await a.Optimize(clearCache:!automatic,delayMs:i*400)?2:1; }
+                catch(Exception ex)
+                {
+                    Log.Warning("Otimização interrompida na conta {Slot}: {Type}",a.Account.Slot,ex.GetType().Name);
+                    return 0;
+                }
+            }));
+            MemoryChange.Text=MemoryResult(before,MemorySnapshot());
+            int done=results.Count(x=>x>0);
+            var result=done!=results.Length?"Incompleta":results.Contains(1)?"Coleta JS parcial":"Concluída";
+            OptimizationMessage.Text=Model.Status=$"{origin} · {result.ToLowerInvariant()} às {DateTime.Now:HH:mm:ss} · {done}/{results.Length} contas";
+        }
+        finally
+        {
+            OptimizationProgress.Visibility=Visibility.Collapsed;
+            button.Content=label;
+            OptimizeAll.IsEnabled=OptimizeOne.IsEnabled=true;
+            optimizing=false;
+        }
     }
     private async void EditLogin(object sender,RoutedEventArgs e)
     {
@@ -174,6 +305,7 @@ public partial class MainWindow : Window
     private void Highlight()
     {
         Inspector.DataContext=Current;
+        RefreshSound();
         RefreshPower();
         Fit(Current);
         for(int i=0;i<4;i++)
@@ -199,6 +331,7 @@ public partial class MainWindow : Window
         }
         focusButtons.Add(Tool("⛶","Alternar foco",()=>{SelectAccount(s,true);return Task.CompletedTask;}));
         Tool("↻","Reiniciar conta",s.Restart);
+        soundButtons[s]=Tool("🔊","Silenciar",()=>{ToggleSound(s);return Task.CompletedTask;});
         var power=Tool("▶","Ligar",s.TogglePower);
         var title=new TextBlock { Margin=new Thickness(8,0,2,0),FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,Cursor=Cursors.Hand };
         title.SetBinding(TextBlock.TextProperty,"Name"); title.SetBinding(ToolTipProperty,"StatusText");
@@ -342,19 +475,23 @@ public partial class MainWindow : Window
     public void RestoreWindow() { Show(); WindowState=WindowState.Normal; Activate(); }
     private void OnClosing(object? sender,CancelEventArgs e) { if(!exiting && Model.Settings.CloseToTray) { e.Cancel=true; Hide(); } else if(!exiting) { e.Cancel=true; Quit(); } }
     private void Exit(object sender,RoutedEventArgs e)=>Quit();
-    public void Quit() { if(exiting)return; exiting=true; ready=false; Model.Sampled-=OnSample; Model.Dispose(); tray.Visible=false; tray.Dispose(); Close(); Application.Current.Shutdown(); }
+    public void Quit() { if(exiting)return; exiting=true; optimizationTimer.Stop(); ready=false; Model.Sampled-=OnSample; Model.Dispose(); tray.Visible=false; tray.Dispose(); Close(); Application.Current.Shutdown(); }
     private void OnSample() { if(!Equals(ProfileChoice.SelectedItem,Model.Settings.Profile)) ProfileChoice.SelectedItem=Model.Settings.Profile; if(section=="Logs") RefreshLogs(); if(section=="Dashboard" && DateTimeOffset.UtcNow-chartRead>TimeSpan.FromSeconds(30)) _=RefreshChart(); }
     private void LoadSettingsFields()
-    { var s=Model.Settings; CloseTray.IsChecked=s.CloseToTray; MinTray.IsChecked=s.MinimizeToTray; LightTheme.IsChecked=s.LightTheme; StartWithWindows.IsChecked=s.StartWithWindows; AutoOptimize.IsChecked=s.AutoOptimize; LogDays.Text=s.LogDays.ToString(); HistoryDays.Text=s.HistoryDays.ToString(); OrderText.Text=string.Join(",",s.Order); }
+    { var s=Model.Settings; CloseTray.IsChecked=s.CloseToTray; MinTray.IsChecked=s.MinimizeToTray; LightTheme.IsChecked=s.LightTheme; StartWithWindows.IsChecked=s.StartWithWindows; AutoOptimize.IsChecked=s.AutoOptimize; LoadOptimization(); LogDays.Text=s.LogDays.ToString(); HistoryDays.Text=s.HistoryDays.ToString(); OrderText.Text=string.Join(",",s.Order); }
     private async void SaveSettings(object sender,RoutedEventArgs e)=>await Run(()=>
     {
         var s=JsonSerializer.Deserialize<DeckSettings>(JsonSerializer.Serialize(Model.Settings))!;
+        if(!ReadOptimization(s))return Task.CompletedTask;
         s.CloseToTray=CloseTray.IsChecked==true; s.MinimizeToTray=MinTray.IsChecked==true; s.LightTheme=LightTheme.IsChecked==true; s.AutoOptimize=AutoOptimize.IsChecked==true;
         s.LogDays=int.Parse(LogDays.Text); s.HistoryDays=int.Parse(HistoryDays.Text); s.Order=OrderText.Text.Split(',').Select(int.Parse).ToArray();
         for(int i=0;i<4;i++) { s.Accounts[i].Name=names[i].Text.Trim(); s.Accounts[i].AutoStart=autoStarts[i].IsChecked==true; } s.Validate();
         s.StartWithWindows=StartWithWindows.IsChecked==true;
         if(s.StartWithWindows!=Model.Settings.StartWithWindows) StartupRegistration.Set(s.StartWithWindows);
         Model.Settings.StartWithWindows=s.StartWithWindows;
+        Model.Settings.ScheduledOptimization=s.ScheduledOptimization;
+        Model.Settings.OptimizationMinutes=s.OptimizationMinutes;
+        ScheduleOptimization();
         Model.Settings.CloseToTray=s.CloseToTray; Model.Settings.MinimizeToTray=s.MinimizeToTray; Model.Settings.LightTheme=s.LightTheme; Model.Settings.AutoOptimize=s.AutoOptimize; Model.Settings.LogDays=s.LogDays; Model.Settings.HistoryDays=s.HistoryDays; Model.Settings.Order=s.Order;
         for(int i=0;i<4;i++) { Model.Accounts[i].Name=s.Accounts[i].Name; Model.Accounts[i].Account.AutoStart=s.Accounts[i].AutoStart; ((Button)AccountTabs.Children[i]).Content=$"{i+1} · {s.Accounts[i].Name}"; }
         Model.Save(); ApplyTheme(); Model.Status="Configurações salvas."; return Task.CompletedTask;
@@ -403,9 +540,11 @@ public partial class MainWindow : Window
     });
     private void CopyImported(DeckSettings s)
     {
-        var t=Model.Settings; t.CloseToTray=s.CloseToTray; t.MinimizeToTray=s.MinimizeToTray; t.LightTheme=s.LightTheme; t.Profile=s.Profile; t.Layout=s.Layout; t.LogDays=s.LogDays; t.HistoryDays=s.HistoryDays; t.Order=s.Order; t.Split=s.Split; t.RowSplit=s.RowSplit; t.SelectedSlot=s.SelectedSlot; t.AutoOptimize=s.AutoOptimize; t.ExtensionFolder="";
-        foreach(var a in Model.Accounts) { var imported=s.Accounts.Single(x=>x.Slot==a.Account.Slot); a.Name=imported.Name; a.Account.AutoStart=false; a.Account.ExtensionEnabled=false; a.Account.Extensions=[]; }
+        var t=Model.Settings; t.CloseToTray=s.CloseToTray; t.MinimizeToTray=s.MinimizeToTray; t.LightTheme=s.LightTheme; t.Profile=s.Profile; t.Layout=s.Layout; t.LogDays=s.LogDays; t.HistoryDays=s.HistoryDays; t.Order=s.Order; t.Split=s.Split; t.RowSplit=s.RowSplit; t.SelectedSlot=s.SelectedSlot; t.AutoOptimize=s.AutoOptimize; t.ScheduledOptimization=s.ScheduledOptimization; t.OptimizationMinutes=s.OptimizationMinutes; t.ExtensionFolder="";
+        foreach(var a in Model.Accounts) { var imported=s.Accounts.Single(x=>x.Slot==a.Account.Slot); a.Name=imported.Name; a.SetMuted(imported.Muted); a.Account.AutoStart=false; a.Account.ExtensionEnabled=false; a.Account.Extensions=[]; }
+        RefreshSound();
         LoadSettingsFields();
+        ScheduleOptimization();
     }
     private async void Backup(object sender,RoutedEventArgs e)=>await Run(()=> { if(SavePath("deck-backup.db","SQLite|*.db") is {} p) Model.Store.Backup(p); return Task.CompletedTask; });
     private void Integrity(object sender,RoutedEventArgs e) { try { Model.Status="Integridade SQLite: "+Model.Store.Integrity(); } catch(Exception ex) { Model.Status="Falha: "+ex.GetType().Name; } }

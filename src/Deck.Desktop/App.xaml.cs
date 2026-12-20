@@ -31,7 +31,7 @@ public partial class App : Application
             if(!created) { MessageBox.Show("Já existe um deck aberto para estes dados. Verifique a bandeja.","PokeIdle Deck"); Shutdown(); return; }
             store=new Store(Path.Combine(DataRoot,"deck.db")); var settings=store.Load();
             Log.Logger=new LoggerConfiguration().MinimumLevel.Debug().WriteTo.Sink(Logs).WriteTo.File(Path.Combine(DataRoot,"logs","deck-.log"),rollingInterval:RollingInterval.Day,fileSizeLimitBytes:5*1024*1024,rollOnFileSizeLimit:true,retainedFileCountLimit:settings.LogDays*4,retainedFileTimeLimit:TimeSpan.FromDays(settings.LogDays),outputTemplate:"{Timestamp:O} [{Level:u3}] conta={Slot} {Message:lj}{NewLine}").CreateLogger();
-            Log.Information("Inicialização do deck v0.1.0");
+            Log.Information("Inicialização do deck v0.3.0");
             DispatcherUnhandledException+=(_,args) => { Log.Fatal("Erro não tratado: {Type}",args.Exception.GetType().Name); };
             var window=new MainWindow(settings,store,test,benchmark); MainWindow=window; window.Show();
             if(store.RecoveryNotice is {} notice) MessageBox.Show(window,notice,"Recuperação SQLite");

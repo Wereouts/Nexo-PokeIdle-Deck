@@ -41,6 +41,7 @@
      </Border>
      <StackPanel x:Name="AccountList"/>
      <Button x:Name="GroupPower" Click="StartAll" Margin="3,10,3,2"/>
+     <Button x:Name="MuteAll" Click="ToggleAllSound"/>
      <TextBlock Text="{Binding Connected}" Margin="7,7,0,22" Foreground="{DynamicResource Muted}"/>
      <TextBlock Text="FERRAMENTAS" Margin="7,0,0,5" FontSize="10" Foreground="{DynamicResource Muted}"/>
      <Button Content="◎   Contas e saúde" Tag="Monitoramento" Click="Navigate"/>
@@ -53,6 +54,16 @@
    </DockPanel>
   </Border>
   <Border DockPanel.Dock="Right" x:Name="RightRail" Width="218" Background="{DynamicResource Panel}" Padding="12">
+   <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Input}" CornerRadius="9" Padding="10" Margin="2,6,2,0">
+     <StackPanel>
+      <TextBlock Text="MEMÓRIA" Foreground="{DynamicResource Muted}" FontSize="10"/>
+      <TextBlock x:Name="OptimizationMessage" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4" Foreground="{DynamicResource Accent}" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock x:Name="MemoryChange" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,4"/>
+      <ProgressBar x:Name="OptimizationProgress" Height="5" Visibility="Collapsed" IsIndeterminate="True" Foreground="{DynamicResource Accent}"/>
+      <TextBlock x:Name="OptimizationSchedule" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,0"/>
+     </StackPanel>
+    </Border>
    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
     <StackPanel x:Name="Inspector">
      <TextBlock Text="CONTA SELECIONADA" FontSize="10" Margin="4,10" Foreground="{DynamicResource Muted}"/>
@@ -63,7 +74,7 @@
      <UniformGrid Columns="2" x:Name="Actions"/>
      <Button Content="Login automático" Click="EditLogin"/>
      <TextBlock Text="{Binding LoginStatus}" TextWrapping="Wrap" Margin="4" FontSize="11"/>
-     <Button Content="Otimizar conta" Click="Optimize" ToolTip="Limpa cache em disco e solicita menor uso de memória por 15 segundos"/>
+     <Button x:Name="OptimizeOne" Content="Otimizar conta" Click="Optimize" ToolTip="Limpa cache em disco e solicita menor uso de memória por 15 segundos"/>
      <TextBlock Text="ZOOM DO JOGO" Margin="4,24,4,6" FontSize="10" Foreground="{DynamicResource Muted}"/>
      <UniformGrid Columns="3"><Button Content="−" Tag="-1" Click="Zoom"/><Button Content="Auto" Tag="0" Click="Zoom"/><Button Content="+" Tag="1" Click="Zoom"/></UniformGrid>
      <TextBlock x:Name="ZoomLabel" Margin="4"/>
@@ -74,9 +85,10 @@
     <TextBlock Text="DECK COMPLETO" FontSize="10" Margin="4,24,4,6" Foreground="{DynamicResource Muted}"/>
     <TextBlock Text="{Binding Uptime}" Margin="4"/>
     <Button Content="Desempenho" Tag="Dashboard" Click="Navigate"/>
-    <Button Content="Otimizar abertas" Tag="all" Click="Optimize"/>
+    <Button x:Name="OptimizeAll" Content="Otimizar abertas" Tag="all" Click="Optimize"/>
     <Button Content="Reiniciar todas" Click="RestartAll"/>
    </StackPanel></ScrollViewer>
+   </DockPanel>
   </Border>
   <Grid Margin="3">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -99,6 +111,15 @@
     </StackPanel></ScrollViewer>
     <Grid x:Name="LogsPanel" Visibility="Collapsed"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><WrapPanel><ComboBox x:Name="LogAccount" Width="110" SelectionChanged="LogFilterChanged"/><ComboBox x:Name="LogLevel" Width="140" SelectionChanged="LogFilterChanged"/><TextBox x:Name="LogSearch" Width="200" TextChanged="LogSearchChanged" ToolTip="Buscar no texto do log"/><Button Content="Exportar TXT" Click="ExportLogs" Tag="txt"/><Button Content="Exportar JSON" Click="ExportLogs" Tag="json"/><Button Content="Limpar painel" Click="ClearLogs"/></WrapPanel><TextBox x:Name="LogText" Grid.Row="1" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/></Grid>
     <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel MaxWidth="820" HorizontalAlignment="Left">
+     <GroupBox Header="Memória das contas abertas"><StackPanel>
+      <WrapPanel><CheckBox x:Name="ScheduledOptimization" Content="Otimizar automaticamente a cada"/>
+       <TextBox x:Name="OptimizationMinutes" Width="64" MaxLength="4" VerticalContentAlignment="Center"/>
+       <TextBlock Text="minutos" VerticalAlignment="Center" Margin="5,0"/>
+       <Button Content="Aplicar intervalo" Click="ApplyOptimization" Margin="16,3,3,3"/>
+      </WrapPanel>
+      <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Text="De 1 a 1440 minutos. Funciona também na bandeja. O Nexo solicita a coleta de objetos JavaScript sem uso e reduz a meta de memória por 15 segundos, sem recarregar o jogo. A redução depende do WebView2."/>
+      <TextBlock x:Name="IntervalFeedback" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+     </StackPanel></GroupBox>
      <GroupBox Header="Comportamento"><StackPanel><CheckBox x:Name="CloseTray" Content="Botão X minimiza para a bandeja"/><CheckBox x:Name="MinTray" Content="Minimizar envia para a bandeja"/><CheckBox x:Name="LightTheme" Content="Tema claro"/><CheckBox x:Name="StartWithWindows" Content="Iniciar ao entrar no Windows (usuário atual)"/><CheckBox x:Name="AutoOptimize" Content="Autorizar troca automática Normal → Econômico ao superar a linha de base"/><TextBlock Text="A troca automática altera apenas a frequência da telemetria. Pode ser revertida pelo seletor de perfil." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/></StackPanel></GroupBox>
      <GroupBox Header="Quatro contas fixas"><StackPanel x:Name="AccountSettingsPanel"/></GroupBox>
      <GroupBox Header="Dados e retenção"><StackPanel><WrapPanel><TextBlock Text="Logs (dias)" VerticalAlignment="Center"/><TextBox x:Name="LogDays" Width="65"/><TextBlock Text="Histórico (dias)" VerticalAlignment="Center" Margin="15,0,0,0"/><TextBox x:Name="HistoryDays" Width="65"/></WrapPanel><TextBlock Text="Retenção de logs alterada na próxima inicialização. A exportação não inclui cookies nem perfis." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/><WrapPanel><Button Content="Backup SQLite" Click="Backup"/><Button Content="Exportar configurações" Click="ExportSettings"/><Button Content="Importar configurações" Click="ImportSettings"/><Button Content="Verificar integridade" Click="Integrity"/></WrapPanel></StackPanel></GroupBox>

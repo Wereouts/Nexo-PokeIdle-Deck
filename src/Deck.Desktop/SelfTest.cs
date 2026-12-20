@@ -190,12 +190,63 @@ public static class SelfTest
             }
             finally { if(login.Exists)login.Forget(); }
         });
+        await Check("Som por conta, reinício e controle geral",async()=>{
+            var first=model.Accounts[0];
+            void Click(System.Windows.Controls.Button b)=>b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            Click(window.soundButtons[first]);
+            Assert(first.Browser!.CoreWebView2.IsMuted && model.Accounts.Skip(1).All(a=>!a.Browser!.CoreWebView2.IsMuted),"Som alterado em outra conta");
+            Assert(model.Store.Load().Accounts[0].Muted,"Som não salvo");
+            await first.Restart(); await Loaded(first);
+            Assert(first.Browser!.CoreWebView2.IsMuted,"Som perdido após reiniciar");
+            Click(window.MuteAll);
+            Assert(model.Accounts.All(a=>a.Browser!.CoreWebView2.IsMuted),"Falha ao silenciar todas");
+            window.ShowSection("Grade"); await Task.Delay(200); Capture("ui-sound");
+            Click(window.MuteAll);
+            Assert(model.Accounts.All(a=>!a.Browser!.CoreWebView2.IsMuted),"Falha ao ativar todas");
+        });
         await Check("Otimizar preserva cookies, armazenamento e meta anterior",async()=>
         {
             var a=model.Accounts[2];var core=a.Browser!.CoreWebView2;
             var old=core.MemoryUsageTargetLevel;
-            await a.Optimize();
+            var views=model.Accounts.Select(x=>x.Browser!.CoreWebView2).ToArray();
+            foreach(var view in views)
+                await view.ExecuteScriptAsync("window.deckMarker=42; (()=>{ const b=new Uint8Array(16*1024*1024); b.fill(42); })()");
+            var ids=model.Manager.Environment!.GetProcessInfos().Select(p=>p.ProcessId).Order().ToArray();
+            var task=window.OptimizeOpen(true,false);
+            Assert(!window.OptimizeAll.IsEnabled && window.OptimizationProgress.Visibility==Visibility.Visible,"Sem progresso");
+            await window.OptimizeOpen(true,true);
+            Assert(!task.IsCompleted && !window.OptimizeOne.IsEnabled,"Sobreposição");
+            await task;
+            File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"memory-test.txt"),window.MemoryChange.Text+" "+window.OptimizationMessage.Text);
+            Assert(window.OptimizationMessage.Text.Contains("concluída"),"Coleta JS indisponível");
+            foreach(var view in views)Assert(await view.ExecuteScriptAsync("window.deckMarker")=="42","Página recarregada");
+            Assert(ids.SequenceEqual(model.Manager.Environment!.GetProcessInfos().Select(p=>p.ProcessId).Order()),"Processos alterados");
+            Assert(window.OptimizeAll.IsEnabled && window.OptimizationMessage.Text.Contains("4/4"),"Sem resultado");
             Assert(core.MemoryUsageTargetLevel==old && (await core.CookieManager.GetCookiesAsync("https://pokeidle.io/")).Any(c=>c.Name=="deck_test" && c.Value=="3") && await core.ExecuteScriptAsync("localStorage.getItem('deck_test')")=="\"3\"","Estado alterado pela otimização");
+        });
+        await Check("Intervalo automático e persistência",async()=>{
+            window.ShowSection("Configurações");
+            window.ScheduledOptimization.IsChecked=true;
+            window.OptimizationMinutes.Text="0";
+            window.ApplyOptimization(window,new RoutedEventArgs());
+            Assert(!model.Settings.ScheduledOptimization,"Aceitou intervalo zero");
+            window.OptimizationMinutes.Text="1";
+            window.ApplyOptimization(window,new RoutedEventArgs());
+            var saved=model.Store.Load();
+            Assert(saved.ScheduledOptimization && saved.OptimizationMinutes==1,"Agenda não salva");
+            try {
+                window.optimizationTimer.Interval=TimeSpan.FromMilliseconds(100);
+                await Task.Delay(600);
+                Assert(!window.OptimizeAll.IsEnabled,"Agenda não iniciou");
+                Capture("ui-optimization");
+                for(int i=0;i<100 && !window.OptimizeAll.IsEnabled;i++)await Task.Delay(200);
+                Assert(window.OptimizationMessage.Text.StartsWith("Automática") && window.OptimizationMessage.Text.Contains("4/4"),"Agenda não concluiu");
+            }
+            finally {
+                window.ScheduledOptimization.IsChecked=false;
+                window.OptimizationMinutes.Text="5";
+                window.ApplyOptimization(window,new RoutedEventArgs());
+            }
         });
         window.ShowSection("Dashboard"); await Task.Delay(500); Capture("ui-dashboard");
         File.WriteAllText(Path.Combine(App.DataRoot,"persist-marker"),"test");

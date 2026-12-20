@@ -24,12 +24,22 @@ Se o programa pedir o WebView2, instale o [componente da Microsoft](https://deve
 | Ver todas as contas | Clique em **Grade** na barra inferior. |
 | Ampliar uma conta | Dê dois cliques no título dela. Use **Sair do foco** para voltar. |
 | Voltar das ferramentas | Clique em **Voltar ao jogo** ou pressione **Esc**. |
+| Silenciar uma conta | Clique no alto-falante no título da conta. Clique de novo para reativar o som. |
+| Silenciar o deck | Use **Silenciar todas** na lateral esquerda. **Ativar som de todas** liga o áudio das quatro contas. A preferência fica salva mesmo com a conta desligada. |
 | Saber qual conta usa mais memória | Compare os valores em **MB** ao lado de cada nome. Para ver o total, abra **Desempenho**. |
 | Reduzir o uso de memória | Use **Otimizar abertas**. O resultado varia conforme o jogo e o computador. |
 | Desligar uma conta | Clique no quadrado ao lado do nome. O histórico fica salvo. |
 | Fechar de vez | Use **Encerrar aplicativo**. Dependendo da configuração, o X só envia o Nexo para a bandeja. |
 
 ![Painel de desempenho com dados de uma sessão de teste](docs/desempenho.png)
+
+## Otimização de memória
+
+Abra **Configurações → Memória das contas abertas**, marque **Otimizar automaticamente a cada**, escolha de 1 a 1440 minutos e clique em **Aplicar intervalo**. A opção começa desligada, com 5 minutos sugeridos. O agendamento continua na bandeja com o computador acordado.
+
+Para antecipar o ciclo, clique em **Otimizar abertas**. O Nexo pede ao navegador que descarte objetos JavaScript sem uso e reduza o consumo por 15 segundos. Os pedidos começam em sequência para distribuir o trabalho entre as abas. Só a otimização manual limpa também o cache em disco.
+
+O painel direito compara a memória privada do deck inteiro antes e depois do ciclo, inclusive ao otimizar uma única conta. O valor pode ficar estável ou subir durante a partida. Se os processos mudarem, a comparação fica indisponível. “Coleta JS parcial” indica que pelo menos uma página não confirmou a coleta.
 
 ## Extensões por conta
 

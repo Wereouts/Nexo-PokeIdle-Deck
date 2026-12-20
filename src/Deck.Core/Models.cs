@@ -18,6 +18,7 @@ public sealed class AccountSettings
 {
     public int Slot { get; set; }
     public string Name { get; set; } = "";
+    public bool Muted { get; set; }
     public bool AutoStart { get; set; }
     public List<DeckExtension> Extensions { get; set; } = [];
     public bool ExtensionEnabled { get; set; }
@@ -32,6 +33,8 @@ public sealed class DeckSettings
     public bool CloseToTray { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
     public bool LightTheme { get; set; }
+    public bool ScheduledOptimization { get; set; }
+    public int OptimizationMinutes { get; set; } = 5;
     public bool AutoOptimize { get; set; }
     public bool StartWithWindows { get; set; }
     public int LogDays { get; set; } = 14;
@@ -56,6 +59,7 @@ public sealed class DeckSettings
         if (!Enum.IsDefined(Profile) || !Enum.IsDefined(Layout) || SelectedSlot is < 1 or > 4) throw new InvalidDataException("Configuração inválida.");
         if (Order is null || !Order.Order().SequenceEqual([1,2,3,4])) throw new InvalidDataException("Ordem de contas inválida.");
         if (!double.IsFinite(Split) || !double.IsFinite(RowSplit) || Split is < .2 or > .8 || RowSplit is < .2 or > .8) throw new InvalidDataException("Proporções inválidas.");
+        if (OptimizationMinutes is < 1 or > 1440) throw new InvalidDataException("Escolha um intervalo de 1 a 1440 minutos.");
         if (LogDays is < 1 or > 90 || HistoryDays is < 1 or > 30) throw new InvalidDataException("Retenção inválida.");
         foreach (var a in Accounts) if (string.IsNullOrWhiteSpace(a.Name) || a.Name.Length > 40) throw new InvalidDataException("Nomes devem ter 1–40 caracteres.");
         Accounts = Accounts.OrderBy(a => a.Slot).ToArray();

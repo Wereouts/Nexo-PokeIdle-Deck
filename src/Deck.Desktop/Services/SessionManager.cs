@@ -153,6 +153,7 @@ public sealed class AccountSession : Observable, IDisposable
             await view.EnsureCoreWebView2Async(env);
             if (!Wanted || manager.Stopping || epoch!=generation) return;
             var core=view.CoreWebView2;
+            core.IsMuted=Account.Muted;
             if(manager.TestMode) core.SetVirtualHostNameToFolderMapping("pokeidle.io",Path.Combine(App.DataRoot,"fixture"),CoreWebView2HostResourceAccessKind.DenyCors);
             core.Settings.AreHostObjectsAllowed=false;
             core.Settings.IsWebMessageEnabled=false;
@@ -320,13 +321,37 @@ public sealed class AccountSession : Observable, IDisposable
         if(Browser?.CoreWebView2 is not {} core)throw new InvalidOperationException("Inicie a conta primeiro.");
         await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache);
     }
-    public async Task Optimize()
+    public void SetMuted(bool muted)
     {
-        await ClearCache();
-        if(Browser?.CoreWebView2 is not {} core)return;
+        if(Browser?.CoreWebView2 is {} core)core.IsMuted=muted;
+        Account.Muted=muted;
+    }
+    public async Task<bool> Optimize(bool clearCache=true, int delayMs=0)
+    {
+        if(Browser?.CoreWebView2 is not {} core)throw new InvalidOperationException();
+        if(delayMs>0)await Task.Delay(delayMs);
+        if(Browser?.CoreWebView2!=core)throw new InvalidOperationException();
+        if(clearCache)await ClearCache().WaitAsync(TimeSpan.FromSeconds(8));
+        if(Browser?.CoreWebView2!=core)throw new InvalidOperationException();
         var old=core.MemoryUsageTargetLevel;
         core.MemoryUsageTargetLevel=CoreWebView2MemoryUsageTargetLevel.Low;
-        try { await Task.Delay(15000); }
+        try
+        {
+            var hold=Task.Delay(15000);
+            bool collected=false;
+            try
+            {
+                await core.CallDevToolsProtocolMethodAsync("HeapProfiler.collectGarbage","{}").WaitAsync(TimeSpan.FromSeconds(5));
+                collected=true;
+            }
+            catch(Exception ex)
+            {
+                Log.Warning("Coleta JS indisponível na conta {Slot}: {Type}",Account.Slot,ex.GetType().Name);
+            }
+            await hold;
+            if(Browser?.CoreWebView2!=core)throw new InvalidOperationException();
+            return collected;
+        }
         finally { if(Browser?.CoreWebView2==core)core.MemoryUsageTargetLevel=old; }
     }
     public void Pulse() => Raise(nameof(Uptime));
