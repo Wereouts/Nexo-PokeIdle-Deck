@@ -1,7 +1,7 @@
 [Setup]
 AppId=Nexo.PokeIdleDeck
 AppName=Nexo PokeIdle Deck
-AppVersion=0.3.0
+AppVersion=0.3.1
 AppPublisher=Nexo PokeIdle Deck
 DefaultDirName={localappdata}\Programs\Nexo PokeIdle Deck
 PrivilegesRequired=lowest
@@ -20,7 +20,7 @@ Compression=lzma2/normal
 SolidCompression=yes
 CloseApplications=no
 RestartApplications=no
-SetupLogging=yes
+SetupLogging=no
 
 [Languages]
 Name: "ptBR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
@@ -32,6 +32,7 @@ Name: "desktopicon"; Description: "Criar atalho na área de trabalho"; GroupDesc
 Source: "..\artifacts\setup\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 Source: "..\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
 Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\SECURITY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\artifacts\setup\WebView2.exe"; Flags: dontcopy
 
 [Icons]

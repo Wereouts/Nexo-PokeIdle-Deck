@@ -15,3 +15,14 @@ data/
 *.pfx
 .env*
 HANDOFF-CODEX.txt
+*.exe
+*.pdb
+*.bin
+*.pem
+*.key
+*.dmp
+deck-config.json
+deck-diagnostico.json
+deck-logs.*
+WebView2/
+Access/

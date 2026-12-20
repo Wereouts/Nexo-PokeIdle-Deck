@@ -53,12 +53,12 @@ public partial class MainWindow
         ExtensionsPanel.IsEnabled=false;
         try
         {
-            if(add)
+            if(enabled==true)
             {
-                if(target.Account.Extensions.Any(x=>StringComparer.OrdinalIgnoreCase.Equals(path,x.Folder)))
+                if(add && target.Account.Extensions.Any(x=>StringComparer.OrdinalIgnoreCase.Equals(path,x.Folder)))
                     throw new InvalidDataException("Esta extensão já está na conta.");
                 var info=ExtensionPolicy.ValidateFolder(path);
-                if(MessageBox.Show(this,$"{info}\n\n{path}\n\nPode ler e alterar o jogo e o login. A verificação do manifesto não garante segurança.\n\nAdicionar e ativar em {target.Name}?","Confirmar extensão",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                if(MessageBox.Show(this,$"{info}\n\n{path}\n\nPode ler e alterar o jogo e o login. A verificação do manifesto não garante segurança.\n\nO login automático ficará pausado. Ativar em {target.Name}?","Confirmar extensão",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
             }
             await target.ChangeExtension(path,enabled);
             Model.Save();

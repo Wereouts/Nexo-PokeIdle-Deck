@@ -232,7 +232,7 @@ public partial class MainWindow : Window
         var user=new TextBox { MaxLength=64 };
         var password=new PasswordBox { MaxLength=72,Padding=new Thickness(8),Margin=new Thickness(3) };
         panel.Children.Add(new TextBlock {Text=(a.Login.Exists?"Acesso salvo. Preencha para substituir.":"Cadastre o acesso local do jogo.")+
-            " O Windows protege os dados deste usuário. Ao iniciar, o deck tenta entrar uma vez em pokeidle.io/app. Verificações podem exigir sua ação.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(4,0,4,16)});
+            " O Windows protege os dados deste usuário. Ao iniciar, o deck tenta entrar uma vez em pokeidle.io/app. Com extensões ativas, a senha não será preenchida. Desative as extensões e reinicie a conta para entrar.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(4,0,4,16)});
         panel.Children.Add(new TextBlock {Text="E-mail ou nome de usuário"});
         panel.Children.Add(user);
         panel.Children.Add(new TextBlock {Text="Senha"});
@@ -246,7 +246,7 @@ public partial class MainWindow : Window
         var remove=new Button {Content="Esquecer acesso salvo",IsEnabled=a.Login.Exists};
         remove.Click+=(_,_)=>{forget=true;dialog.DialogResult=true;};
         panel.Children.Add(remove);
-        if(dialog.ShowDialog()!=true)return;
+        if(dialog.ShowDialog()!=true){password.Clear();return;}
         await Run(async()=>{
             a.CancelLogin();
             if(forget){a.Login.Forget();Model.Status="Acesso esquecido. A sessão atual continua aberta.";return;}
@@ -549,5 +549,5 @@ public partial class MainWindow : Window
     private async void Backup(object sender,RoutedEventArgs e)=>await Run(()=> { if(SavePath("deck-backup.db","SQLite|*.db") is {} p) Model.Store.Backup(p); return Task.CompletedTask; });
     private void Integrity(object sender,RoutedEventArgs e) { try { Model.Status="Integridade SQLite: "+Model.Store.Integrity(); } catch(Exception ex) { Model.Status="Falha: "+ex.GetType().Name; } }
     private async void ExportDiagnostics(object sender,RoutedEventArgs e)=>await Run(()=>
-    { if(SavePath("deck-diagnostico.json","JSON|*.json") is {} p) File.WriteAllText(p,JsonSerializer.Serialize(new { app="0.1.0",runtime=Environment.Version.ToString(),webview=Model.Manager.Environment?.BrowserVersionString,profile=Model.Settings.Profile.ToString(),uptime=Model.Uptime,sample=Model.LastSample,processes=Model.Processes,accounts=Model.Accounts.Select(a=>new { a.Account.Slot,state=a.State.ToString(),a.LastError,a.Reconnects }),integrity=Model.Store.Integrity(),logs=App.Logs.Snapshot() },new JsonSerializerOptions { WriteIndented=true })); return Task.CompletedTask; });
+    { if(SavePath("deck-diagnostico.json","JSON|*.json") is {} p) File.WriteAllText(p,JsonSerializer.Serialize(new { app=typeof(App).Assembly.GetName().Version?.ToString(),runtime=Environment.Version.ToString(),webview=Model.Manager.Environment?.BrowserVersionString,profile=Model.Settings.Profile.ToString(),uptime=Model.Uptime,sample=Model.LastSample,processes=Model.Processes.Select(p=>new {p.Role,p.PrivateMb,p.Cpu,p.Threads,p.Handles}),accounts=Model.Accounts.Select(a=>new { a.Account.Slot,state=a.State.ToString(),a.LastError,a.Reconnects }),integrity=Model.Store.Integrity(),logs=App.Logs.Snapshot() },new JsonSerializerOptions { WriteIndented=true })); return Task.CompletedTask; });
 }

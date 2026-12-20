@@ -6,6 +6,22 @@ void Test(string name,Action body) { try { body(); results.Add(new {name,status=
 void Assert(bool test) { if(!test)throw new Exception("Assertion failed"); }
 void Reject(Action body) { try { body(); } catch(InvalidDataException) {return;} throw new Exception("Expected rejection"); }
 var root=Path.Combine(Path.GetTempPath(),"DeckTests-"+Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
+Test("Extensões rejeitam origens extras, arquivos externos e manifestos ambíguos",()=>{
+    var dir=Directory.CreateDirectory(Path.Combine(root,"manifest-check")).FullName;
+    File.WriteAllText(Path.Combine(dir,"sample.js"),"/* local */");
+    File.WriteAllText(Path.Combine(root,"outside.js"),"/* local */");
+    const string valid="""{"manifest_version":3,"name":"Local","version":"1","content_scripts":[{"matches":["https://pokeidle.io/*"],"js":["sample.js"]}]}""";
+    foreach(var invalid in new[]{
+        valid.Replace("pokeidle.io","example.org"),
+        valid.Replace("sample.js","../outside.js"),
+        valid.Replace("Local\",","Local\",\"name\":\"Other\","),
+        valid.Replace("\"version\":","\"options_page\":\"options.html\",\"version\":"),
+        valid.Replace("\"js\":","\"all_frames\":true,\"js\":")
+    }){
+        File.WriteAllText(Path.Combine(dir,"manifest.json"),invalid);
+        Reject(()=>ExtensionPolicy.ValidateFolder(dir));
+    }
+});
 Test("Exatamente quatro slots / rejeitar quinto",()=> { var s=new DeckSettings(); s.Validate(); s.Accounts=[..s.Accounts,new(){Slot=5,Name="Inválida"}]; Reject(s.Validate); });
 Test("Rejeitar slots duplicados e layouts inválidos",()=> { var s=new DeckSettings(); s.Accounts[3].Slot=1; Reject(s.Validate); s=new(); s.Split=double.NaN; Reject(s.Validate); s=new(); s.Order=[1,2,2,4]; Reject(s.Validate); });
 Test("Backoff crescente, jitter limitado e circuito aberto",()=> { var p=new RecoveryPolicy(); var now=DateTimeOffset.UtcNow; var a=Enumerable.Range(0,5).Select(_=>p.Next(now,0)!.Value.TotalSeconds).ToArray(); Assert(a.SequenceEqual(new double[]{5,10,20,40,80})); Assert(p.Next(now,1)==null); Assert(p.Next(now.AddMinutes(16),0)==TimeSpan.FromSeconds(5)); });

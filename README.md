@@ -10,6 +10,8 @@ Cada conta tem seu próprio espaço para login, histórico e extensões. Assim, 
 
 ## Primeiros passos
 
+[Baixar o instalador para Windows x64](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases/latest/download/Nexo-Setup-x64.exe) · [Privacidade e segurança](SECURITY.md)
+
 1. No Windows 10 ou 11 de 64 bits, abra **Nexo-Setup-x64.exe** e clique em **Instalar**. Mantenha a conexão com a internet para baixar o WebView2 caso seja necessário. O .NET já vem incluído.
 2. Abra **Nexo PokeIdle Deck** pelo menu Iniciar. Se recebeu a versão portátil **PokeIdleDeck-win-x64.zip**, extraia a pasta inteira e abra **PokeIdleDeck.exe**. O ZIP de código-fonte do GitHub é destinado a quem vai compilar o programa.
 3. Clique em **Ligar todas** ou no botão ao lado de uma conta para abrir só aquela.
@@ -49,7 +51,7 @@ Em **Extensões**, escolha a conta no seletor. **Nesta conta** mostra o que já 
 
 Para aproveitar uma extensão compatível já instalada no Chrome ou no Edge, abra **Biblioteca do PC**. Se você já tem os arquivos extraídos, use **Adicionar pasta**. A opção **Lojas** abre a busca no navegador.
 
-Use apenas extensões de confiança. Elas podem acessar a página de login. O **/hunt** é de terceiros e não acompanha o código do Nexo. Veja [como funciona a compatibilidade](EXTENSOES.md).
+Use apenas extensões de confiança. Elas podem acessar a página de login. O Nexo pausa o preenchimento automático da senha quando há uma extensão ativa na conta. Para entrar, desative as extensões e reinicie a conta antes de digitar ou preencher a senha. O **/hunt** é de terceiros e não acompanha o código do Nexo. Veja [como funciona a compatibilidade](EXTENSOES.md).
 
 ## Como manter seus acessos
 

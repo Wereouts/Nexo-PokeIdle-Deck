@@ -75,6 +75,12 @@ public sealed class AccountSession : Observable, IDisposable
     private int loginRequest;
     private string loginStatus="";
     public string LoginStatus { get=>loginStatus; private set=>Set(ref loginStatus,value); }
+    // Only top-level documents. Third-party verification frames still run inside the game.
+    internal static bool AllowedPage(string address) =>
+        Uri.TryCreate(address,UriKind.Absolute,out var uri) && uri.Scheme=="https" &&
+        uri.IsDefaultPort && uri.UserInfo.Length==0 &&
+        uri.IdnHost is "pokeidle.io" or "www.pokeidle.io" or "accounts.google.com" or "discord.com";
+
     public Task StartOrLogin()
     {
         if(Browser?.CoreWebView2 is {} c && Login.Exists && !IsConnected)
@@ -89,6 +95,11 @@ public sealed class AccountSession : Observable, IDisposable
     private async Task LoginOnce(CoreWebView2 c)
     {
         if(manager.TestMode||!Login.Exists||IsConnected)return;
+        if(Account.Extensions.Any(x=>x.Enabled))
+        {
+            LoginStatus="Login automático pausado. Desative as extensões e reinicie a conta.";
+            return;
+        }
         int request=++loginRequest;
         LoginStatus="Aguardando formulário ou sessão";
         try
@@ -155,17 +166,19 @@ public sealed class AccountSession : Observable, IDisposable
             var core=view.CoreWebView2;
             core.IsMuted=Account.Muted;
             if(manager.TestMode) core.SetVirtualHostNameToFolderMapping("pokeidle.io",Path.Combine(App.DataRoot,"fixture"),CoreWebView2HostResourceAccessKind.DenyCors);
+            core.Settings.AreDevToolsEnabled=false;
+            core.Settings.AreDefaultContextMenusEnabled=false;
             core.Settings.AreHostObjectsAllowed=false;
             core.Settings.IsWebMessageEnabled=false;
             core.Settings.IsPasswordAutosaveEnabled=false;
             core.Settings.IsGeneralAutofillEnabled=false;
             core.PermissionRequested += (_,e) => e.State=CoreWebView2PermissionState.Deny;
             core.DownloadStarting += (_,e) => e.Cancel=true;
-            core.NewWindowRequested += (_,e) => { e.Handled=true; if (e.IsUserInitiated && Uri.TryCreate(e.Uri,UriKind.Absolute,out var u) && u.Scheme=="https") core.Navigate(e.Uri); };
+            core.NewWindowRequested += (_,e) => { e.Handled=true; if (e.IsUserInitiated && AllowedPage(e.Uri)) core.Navigate(e.Uri); else LoginStatus="Janela externa bloqueada."; };
             core.NavigationStarting += (_,e) =>
             {
                 if (epoch!=generation) return;
-                if (!Uri.TryCreate(e.Uri,UriKind.Absolute,out var u) || (u.Scheme!="https" && e.Uri!="about:blank")) { e.Cancel=true; return; }
+                if (!AllowedPage(e.Uri) && e.Uri!="about:blank") { e.Cancel=true; CancelLogin(); LoginStatus="Navegação externa bloqueada."; return; }
                 CancelLogin(); candidates.Clear(); sockets.Clear(); Transition(SessionState.Carregando,"Navegação HTTPS");
             };
             core.NavigationCompleted += (_,e) =>
@@ -192,7 +205,8 @@ public sealed class AccountSession : Observable, IDisposable
                 // BrowserProcessExited is coordinated once by the shared environment.
             };
             await ObserveSockets(core,epoch);
-            try { await ApplyExtension(false); } catch (Exception e) { ExtensionStatus="Falha: "+e.GetType().Name; Log.ForContext("Slot",Account.Slot).Warning("Falha de extensão: {Type}",e.GetType().Name); }
+            // Do not navigate if the profile's extension state could not be verified.
+            await ApplyExtension(false);
             if (epoch==generation && Wanted) core.Navigate(manager.TestMode?"https://pokeidle.io/index.html":"https://pokeidle.io/app");
         }
         catch (Exception e) { if(!Wanted||manager.Stopping)return; Wanted=false; LastError=e.GetType().Name; DestroyView(); Transition(SessionState.Falha,"Inicialização falhou; verifique Runtime e diagnóstico"); Log.ForContext("Slot",Account.Slot).Error("Inicialização falhou: {Type} HRESULT {Code}",e.GetType().Name,e.HResult); }
@@ -266,6 +280,7 @@ public sealed class AccountSession : Observable, IDisposable
     public async Task ChangeExtension(string folder,bool? enabled)
     {
         await lifecycle.WaitAsync();
+        CancelLogin();
         var original=Account.Extensions;
         try
         {
@@ -289,6 +304,7 @@ public sealed class AccountSession : Observable, IDisposable
         var installed=await core.Profile.GetBrowserExtensionsAsync();
         foreach(var ext in installed)
         {
+            if(LocalLogin.IsRuntimeComponent(ext.Id))continue;
             if(!items.Any(x=>x.Id==ext.Id && x.Enabled) && ext.IsEnabled) await ext.EnableAsync(false);
             if(!items.Any(x=>x.Id==ext.Id) && Account.Extensions.Any(x=>x.Id==ext.Id)) await ext.RemoveAsync();
         }

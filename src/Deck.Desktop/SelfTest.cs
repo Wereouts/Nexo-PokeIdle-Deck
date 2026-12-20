@@ -171,6 +171,12 @@ public static class SelfTest
             for(int i=0;i<12 && model.Accounts.Any(a=>a.PrivateMb==null);i++)await Task.Delay(500);
             Assert(model.Accounts.All(a=>a.PrivateMb>0) && model.Accounts.Sum(a=>a.PrivateMb)<model.LastSample?.PrivateMb,"Atribuição de memória incompleta");
         });
+        await Check("Navegação limitada a páginas autorizadas",()=>{
+            Assert(AccountSession.AllowedPage("https://pokeidle.io/app") && AccountSession.AllowedPage("https://accounts.google.com/"),"Página esperada");
+            foreach(var uri in new[]{"http://pokeidle.io/app","https://example.org/","https://pokeidle.io:444/","file:///test"})
+                Assert(!AccountSession.AllowedPage(uri),"Origem não autorizada");
+            return Task.CompletedTask;
+        });
         await Check("Acesso protegido e envio único no formulário local",async()=>
         {
             var core=model.Accounts[0].Browser!.CoreWebView2;
@@ -178,6 +184,14 @@ public static class SelfTest
             try
             {
                 login.Save("teste","abc123");
+                var testExt=Path.Combine(App.DataRoot,"test-extension");
+                await model.Accounts[0].ChangeExtension(testExt,true);
+                try {
+                    await Loaded(model.Accounts[0]);
+                    Assert((await login.TryOnce(core,()=>true)).Contains("pausado"),"Extensão ativa não bloqueou login");
+                } finally { await model.Accounts[0].ChangeExtension(testExt,null); }
+                await model.Accounts[0].Restart();
+                core=model.Accounts[0].Browser!.CoreWebView2;
                 await Loaded(model.Accounts[0]);
                 await core.ExecuteScriptAsync("""
                     history.replaceState(null,'','/app');
@@ -185,8 +199,9 @@ public static class SelfTest
                     document.forms[0].onsubmit=e=>{e.preventDefault();window.count=(window.count||0)+1};
                     """);
                 await Task.Delay(200);
-                await login.TryOnce(core,()=>true).WaitAsync(TimeSpan.FromSeconds(6));
-                Assert(await core.ExecuteScriptAsync("window.count===1 && document.querySelector('#login-id').value==='teste' && document.querySelector('#login-senha').value==='abc123'")=="true","Envio local falhou");
+                var outcome=await login.TryOnce(core,()=>true).WaitAsync(TimeSpan.FromSeconds(6));
+                Assert(outcome.StartsWith("Login enviado"),outcome+" "+string.Join(",",(await core.Profile.GetBrowserExtensionsAsync()).Where(x=>x.IsEnabled).Select(x=>x.Id)));
+                Assert(await core.ExecuteScriptAsync("window.count===1 && document.forms[0].method==='post' && document.querySelector('#login-id').value==='teste' && document.querySelector('#login-senha').value==='abc123'")=="true","Envio local falhou");
             }
             finally { if(login.Exists)login.Forget(); }
         });

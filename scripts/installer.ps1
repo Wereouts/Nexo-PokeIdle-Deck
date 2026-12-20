@@ -12,14 +12,14 @@ try {
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '^CN=Microsoft Corporation,') {
         throw 'Assinatura do instalador WebView2 inválida.'
     }
-    dotnet publish src/Deck.Desktop -c Release -r win-x64 --self-contained true -p:RuntimeFrameworkVersion=10.0.16 -p:PublishSingleFile=false -p:PublishTrimmed=false -o $stage
+    dotnet publish src/Deck.Desktop -c Release -r win-x64 --self-contained true -p:RuntimeFrameworkVersion=10.0.16 -p:PublishSingleFile=false -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -p:RestoreLockedMode=true -o $stage
     if ($LASTEXITCODE) { throw 'Falha ao publicar o aplicativo.' }
     foreach ($component in 'Core','WinForms','Wpf') {
         $xml = Join-Path $stage "Microsoft.Web.WebView2.$component.xml"
         if (Test-Path -LiteralPath $xml -PathType Leaf) { Remove-Item -LiteralPath $xml }
     }
     $unexpected = Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Where-Object {
-        $_.Extension -notin '.dll','.exe','.pdb' -and $_.Name -notin 'PokeIdleDeck.runtimeconfig.json','PokeIdleDeck.deps.json'
+        $_.Extension -notin '.dll','.exe' -and $_.Name -notin 'PokeIdleDeck.runtimeconfig.json','PokeIdleDeck.deps.json'
     }
     if ($unexpected) { throw 'Arquivos inesperados na distribuição.' }
     & $Compiler /Q scripts\Nexo.iss
