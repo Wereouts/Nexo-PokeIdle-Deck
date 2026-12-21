@@ -2,71 +2,76 @@
 
 # Nexo • PokeIdle Deck
 
-O **Nexo** reúne até quatro contas do [PokeIdle](https://pokeidle.io/) em uma única janela no Windows. Você pode acompanhar as quatro lado a lado, ampliar uma delas para jogar e voltar à grade sem abrir o jogo de novo.
+Acompanhe até quatro contas do [PokeIdle](https://pokeidle.io/) em uma janela do Windows. Veja todas em grade ou amplie uma para jogar. Cada conta mantém seu próprio login, histórico, som e extensões.
 
-Cada conta tem seu próprio espaço para login, histórico e extensões. Assim, você pode usar a Conta 1 para o personagem principal e deixar as outras três à vista.
+**[Baixar o Nexo para Windows x64](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases/latest/download/Nexo-Setup-x64.exe)** · [Ver versões](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases) · [Privacidade e segurança](SECURITY.md)
 
-![Tela inicial do Nexo com a lista de contas à esquerda, quatro espaços no centro e controles à direita](docs/grade.png)
+![Grade do Nexo com quatro contas, controles de som e botões para ligar cada uma ou todas de uma vez](docs/nexo-contas.png)
+
+*Capturas da versão 0.3.1 com perfis de demonstração.*
 
 ## Primeiros passos
 
-[Baixar o instalador para Windows x64](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases/latest/download/Nexo-Setup-x64.exe) · [Privacidade e segurança](SECURITY.md)
+1. No Windows 10 ou 11 de 64 bits, abra **Nexo-Setup-x64.exe** e clique em **Instalar**. Mantenha a conexão com a internet para baixar o WebView2 se necessário.
+2. Abra **Nexo PokeIdle Deck** pelo menu Iniciar. Clique em **Ligar todas** ou no botão ▶ ao lado da conta que deseja abrir.
+3. Entre no jogo em cada conta. Para guardar o acesso, selecione a conta e clique em **Login automático** no painel direito. O jogo ainda pode pedir uma verificação manual.
 
-1. No Windows 10 ou 11 de 64 bits, abra **Nexo-Setup-x64.exe** e clique em **Instalar**. Mantenha a conexão com a internet para baixar o WebView2 caso seja necessário. O .NET já vem incluído.
-2. Abra **Nexo PokeIdle Deck** pelo menu Iniciar. Se recebeu a versão portátil **PokeIdleDeck-win-x64.zip**, extraia a pasta inteira e abra **PokeIdleDeck.exe**. O ZIP de código-fonte do GitHub é destinado a quem vai compilar o programa.
-3. Clique em **Ligar todas** ou no botão ao lado de uma conta para abrir só aquela.
-4. Entre no jogo em cada conta. Se quiser guardar o acesso, selecione a conta e abra **Login automático** no painel direito. O site ainda pode pedir uma verificação manual.
+Se recebeu a versão portátil, extraia o ZIP inteiro e abra **PokeIdleDeck.exe**. Deixe os demais arquivos na mesma pasta.
 
-Se o programa pedir o WebView2, instale o [componente da Microsoft](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/) que exibe o jogo dentro da janela.
+## Controles do dia a dia
 
-## Onde clicar
-
-| Quero… | Como fazer |
+| Quero… | Onde clicar |
 | --- | --- |
-| Ver todas as contas | Clique em **Grade** na barra inferior. |
-| Ampliar uma conta | Dê dois cliques no título dela. Use **Sair do foco** para voltar. |
-| Voltar das ferramentas | Clique em **Voltar ao jogo** ou pressione **Esc**. |
-| Silenciar uma conta | Clique no alto-falante no título da conta. Clique de novo para reativar o som. |
-| Silenciar o deck | Use **Silenciar todas** na lateral esquerda. **Ativar som de todas** liga o áudio das quatro contas. A preferência fica salva mesmo com a conta desligada. |
-| Saber qual conta usa mais memória | Compare os valores em **MB** ao lado de cada nome. Para ver o total, abra **Desempenho**. |
-| Reduzir o uso de memória | Use **Otimizar abertas**. O resultado varia conforme o jogo e o computador. |
+| Ampliar uma conta | Dê dois cliques no título dela. **Sair do foco** restaura a visualização anterior. |
+| Ver as quatro contas | Clique em **Grade** na barra inferior. |
+| Sair das ferramentas | Clique em **Voltar ao jogo** ou pressione **Esc**. |
+| Ouvir alertas de apenas uma conta | Clique em **Silenciar todas** na esquerda. Depois, clique no alto-falante da conta que quer ouvir. O Nexo salva a escolha. |
 | Desligar uma conta | Clique no quadrado ao lado do nome. O histórico fica salvo. |
-| Fechar de vez | Use **Encerrar aplicativo**. Dependendo da configuração, o X só envia o Nexo para a bandeja. |
+| Fechar o programa | Use **Encerrar aplicativo**. Dependendo da configuração, o X só envia o Nexo para a bandeja. |
 
-![Painel de desempenho com dados de uma sessão de teste](docs/desempenho.png)
+## Otimização automática
 
-## Otimização de memória
+Abra **Configurações → Memória das contas abertas**. Marque **Otimizar automaticamente a cada**, escolha o intervalo em minutos e clique em **Aplicar intervalo**. A opção começa desligada e sugere 5 minutos. Você pode escolher de 1 a 1440 minutos. O agendamento continua na bandeja enquanto o computador estiver acordado.
 
-Abra **Configurações → Memória das contas abertas**, marque **Otimizar automaticamente a cada**, escolha de 1 a 1440 minutos e clique em **Aplicar intervalo**. A opção começa desligada, com 5 minutos sugeridos. O agendamento continua na bandeja com o computador acordado.
+![Configurações com intervalo de um minuto como exemplo e barra de progresso da otimização no painel direito](docs/nexo-agendamento.png)
 
-Para antecipar o ciclo, clique em **Otimizar abertas**. O Nexo pede ao navegador que descarte objetos JavaScript sem uso e reduza o consumo por 15 segundos. Os pedidos começam em sequência para distribuir o trabalho entre as abas. Só a otimização manual limpa também o cache em disco.
+### Como saber se a memória diminuiu?
 
-O painel direito compara a memória privada do deck inteiro antes e depois do ciclo, inclusive ao otimizar uma única conta. O valor pode ficar estável ou subir durante a partida. Se os processos mudarem, a comparação fica indisponível. “Coleta JS parcial” indica que pelo menos uma página não confirmou a coleta.
+Clique em **Otimizar abertas** para iniciar um ciclo agora. O painel direito mostra o progresso, quantas contas concluíram o ciclo e a memória privada do deck antes e depois. A comparação inclui o deck inteiro mesmo quando você otimiza uma única conta.
+
+O Nexo pede ao navegador que descarte objetos JavaScript sem uso e reduza o consumo por 15 segundos. Só a otimização manual também limpa o cache em disco. A memória pode ficar estável ou subir durante a partida.
+
+Em **Desempenho**, acompanhe o gráfico ao longo do tempo. Os valores ao lado das contas incluem apenas a memória exclusiva de cada uma. Os processos compartilhados entram no total.
+
+![Histórico de memória em Desempenho e resultado da otimização das quatro contas no canto inferior direito](docs/nexo-memoria.png)
 
 ## Extensões por conta
 
-Em **Extensões**, escolha a conta no seletor. **Nesta conta** mostra o que já está disponível. Cada cartão tem controles para ativar, desativar e remover a extensão daquela conta.
+Abra **Extensões** e escolha a conta no seletor à esquerda. Em **Nesta conta**, use os cartões para ativar, desativar ou remover cada extensão.
 
-![Seletor de conta e cartões de extensões de demonstração](docs/extensoes.png)
+![Conta 1 selecionada com dois cartões de demonstração, um desativado e outro ativo](docs/nexo-biblioteca.png)
 
-Para aproveitar uma extensão compatível já instalada no Chrome ou no Edge, abra **Biblioteca do PC**. Se você já tem os arquivos extraídos, use **Adicionar pasta**. A opção **Lojas** abre a busca no navegador.
+- **Biblioteca do PC** procura extensões compatíveis já instaladas no Chrome, no Edge ou em outra conta do Nexo.
+- **Adicionar pasta** permite escolher uma extensão já extraída no computador.
+- **Lojas** abre a busca no navegador padrão.
 
-Use apenas extensões de confiança. Elas podem acessar a página de login. O Nexo pausa o preenchimento automático da senha quando há uma extensão ativa na conta. Para entrar, desative as extensões e reinicie a conta antes de digitar ou preencher a senha. O **/hunt** é de terceiros e não acompanha o código do Nexo. Veja [como funciona a compatibilidade](EXTENSOES.md).
+> [!IMPORTANT]
+> Extensões podem ler o que você digita. O Nexo pausa o preenchimento automático de senhas quando há extensões ativas na conta. Antes de entrar, desative as extensões e reinicie a conta. O **/hunt** é de terceiros e não acompanha o Nexo. [Consultar compatibilidade](EXTENSOES.md)
 
-## Como manter seus acessos
+## Atualizações e dados pessoais
 
-O instalador usa uma pasta de dados separada em `%LOCALAPPDATA%\PokeIdleDeck`. Ele não importa contas, extensões ou senhas da versão portátil. Desinstalar o aplicativo preserva esses dados para uma futura reinstalação.
+Encerre o Nexo antes de instalar uma atualização. A versão instalada guarda os dados em `%LOCALAPPDATA%\PokeIdleDeck`. A desinstalação preserva essa pasta. O instalador não importa automaticamente contas da versão portátil.
 
-Na versão portátil, preserve a pasta **data** e o arquivo **portable.flag** ao atualizar. Antes de trocar arquivos, encerre o Nexo e faça uma cópia privada da pasta. Os acessos salvos têm proteção vinculada ao usuário do Windows. Em outro computador, pode ser preciso entrar novamente.
+Na versão portátil, preserve a pasta `data` e o arquivo `portable.flag`. Faça uma cópia privada antes de atualizar. Outro usuário do Windows ou outro computador pode exigir novo login.
 
-**Nunca envie a pasta data para o GitHub nem compartilhe seu perfil de navegador.**
+**Não compartilhe perfis, backups ou arquivos de acesso.** O jogo e os serviços de autenticação podem ver o IP da conexão. [Saiba como o Nexo trata seus dados](SECURITY.md).
 
-As imagens usam contas de teste. O Nexo é um projeto independente. A conexão e a atividade no jogo dependem do site, da rede e do estado do computador.
+O Nexo é um projeto independente. A atividade em segundo plano depende do jogo, da rede e do estado do computador.
 
 <details>
 <summary>Para quem quer compilar ou contribuir</summary>
 
-Com o SDK do .NET 10 e o WebView2 instalados no Windows, abra o PowerShell na raiz do projeto e execute
+Com o SDK do .NET 10 e o [WebView2](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/) instalados no Windows, abra o PowerShell na raiz do projeto e execute
 
 ```powershell
 .\scripts\build.ps1 -Publish
