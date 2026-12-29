@@ -42,6 +42,7 @@
      <StackPanel x:Name="AccountList"/>
      <Button x:Name="GroupPower" Click="StartAll" Margin="3,10,3,2"/>
      <Button x:Name="MuteAll" Click="ToggleAllSound"/>
+     <Button x:Name="UltraAll" Content="⚡ ULTRA Economia · todas" Click="ToggleUltraAll" ToolTip="Ativar ou sair do modo ULTRA Economia do jogo nas quatro contas"/>
      <TextBlock Text="{Binding Connected}" Margin="7,7,0,22" Foreground="{DynamicResource Muted}"/>
      <TextBlock Text="FERRAMENTAS" Margin="7,0,0,5" FontSize="10" Foreground="{DynamicResource Muted}"/>
      <Button Content="◎   Contas e saúde" Tag="Monitoramento" Click="Navigate"/>

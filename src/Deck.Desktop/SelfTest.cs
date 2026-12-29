@@ -39,6 +39,54 @@ public static class SelfTest
         await Check("Inicialização de uma conta",async()=> { await model.Accounts[0].Start(); await Loaded(model.Accounts[0]); });
         await Check("Quatro contas simultâneas e perfis",async()=>
         { await model.Manager.StartAll(); foreach(var s in model.Accounts) { await Loaded(s); Assert(s.Browser!.CoreWebView2.Profile.ProfileName==s.Account.ProfileName,"Perfil incorreto"); } });
+        await Check("ULTRA por conta, em grupo e após entrar no jogo",async()=>{
+            const string setup="""
+                (()=>{
+                  const host=document.createElement('div');
+                  host.id='app';
+                  host.innerHTML='<button id="btn-config"></button><div id="modal" class="hidden"></div><button id="ultra-sair"></button>';
+                  document.body.append(host);
+                  const modal=host.querySelector('#modal');
+                  host.querySelector('#btn-config').onclick=()=>{
+                    modal.classList.remove('hidden');
+                    modal.innerHTML='<div id="cfg-corpo"><button aria-checked="false" id="cfg-ultra"></button></div>';
+                    modal.querySelector('button').onclick=()=>{
+                      document.documentElement.classList.add('modo-ultra');
+                      modal.classList.add('hidden');
+                      modal.replaceChildren();
+                    };
+                  };
+                  host.querySelector('#ultra-sair').onclick=()=>document.documentElement.classList.remove('modo-ultra');
+                })()
+                """;
+            async Task AssertMode(int mask)
+            {
+                foreach(var s in model.Accounts)
+                {
+                    var on=await s.Browser!.CoreWebView2.ExecuteScriptAsync("document.documentElement.classList.contains('modo-ultra')")=="true";
+                    Assert(on==((mask & (1<<(s.Account.Slot-1)))!=0),s.Name+" estado ULTRA incorreto");
+                }
+            }
+            var first=model.Accounts[0];
+            var core=first.Browser!.CoreWebView2;
+            foreach(var s in model.Accounts) await s.Browser!.CoreWebView2.ExecuteScriptAsync(setup);
+            await core.ExecuteScriptAsync("document.getElementById('app').classList.add('hidden')");
+            await window.ChangeUltra(null);
+            await AssertMode(14);
+            await core.ExecuteScriptAsync("document.getElementById('app').classList.remove('hidden')");
+            await window.ChangeUltra(null,refresh:true);
+            await AssertMode(15);
+            await window.ChangeUltra(first);
+            await AssertMode(14);
+            await window.ChangeUltra(null);
+            await AssertMode(15);
+            await window.ChangeUltra(null);
+            await AssertMode(0);
+            await core.ExecuteScriptAsync("document.getElementById('modal').classList.remove('hidden')");
+            await window.ChangeUltra(first,true);
+            await AssertMode(0);
+            foreach(var s in model.Accounts) await s.Browser!.CoreWebView2.ExecuteScriptAsync("document.getElementById('app').remove()");
+        });
         bool previousRun=File.Exists(Path.Combine(App.DataRoot,"persist-marker"));
         if(previousRun) await Check("Cookies persistem entre execuções do aplicativo",async()=>
         { foreach(var s in model.Accounts) { var cookies=await s.Browser!.CoreWebView2.CookieManager.GetCookiesAsync("https://pokeidle.io/"); Assert(cookies.Any(c=>c.Name=="deck_test" && c.Value==s.Account.Slot.ToString()),"Cookie de execução anterior ausente"); } });

@@ -29,6 +29,12 @@ Se recebeu a versão portátil, extraia o ZIP inteiro e abra **PokeIdleDeck.exe*
 | Desligar uma conta | Clique no quadrado ao lado do nome. O histórico fica salvo. |
 | Fechar o programa | Use **Encerrar aplicativo**. Dependendo da configuração, o X só envia o Nexo para a bandeja. |
 
+## ULTRA Economia do jogo
+
+Use **⚡ ULTRA Economia** abaixo de **Silenciar todas** para ativar o modo do jogo nas quatro contas. Quando todas as contas disponíveis já estiverem em ULTRA, outro clique desativa o modo. Para mudar uma só, use **⚡ ULTRA** ao lado do alto-falante da conta. O botão direito sobre a conta também oferece comandos explícitos para ativar ou desativar o modo individualmente ou nas quatro.
+
+O símbolo **✓** indica que o jogo confirmou o modo. **…** indica que o comando aguarda a entrada no jogo. Contas desligadas continuam desligadas. Os pedidos pendentes duram até encerrar o Deck. Se houver outra janela do jogo aberta, feche-a e tente novamente. O perfil de desempenho do Deck permanece independente.
+
 ## Otimização automática
 
 Abra **Configurações → Memória das contas abertas**. Marque **Otimizar automaticamente a cada**, escolha o intervalo em minutos e clique em **Aplicar intervalo**. A opção começa desligada e sugere 5 minutos. Você pode escolher de 1 a 1440 minutos. O agendamento continua na bandeja enquanto o computador estiver acordado.

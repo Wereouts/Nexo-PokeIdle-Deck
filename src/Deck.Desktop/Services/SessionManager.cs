@@ -109,6 +109,7 @@ public sealed class AccountSession : Observable, IDisposable
         }
     }
     public ContentControl Surface { get; } = new();
+    public event Action? GameMenuRequested;
     public WebView2? Browser { get; private set; }
     private bool wanted;
     public bool Wanted { get=>wanted; private set=>Set(ref wanted,value); }
@@ -160,7 +161,11 @@ public sealed class AccountSession : Observable, IDisposable
             core.IsMuted=Account.Muted;
             if(manager.TestMode) core.SetVirtualHostNameToFolderMapping("pokeidle.io",Path.Combine(App.DataRoot,"fixture"),CoreWebView2HostResourceAccessKind.DenyCors);
             core.Settings.AreDevToolsEnabled=false;
-            core.Settings.AreDefaultContextMenusEnabled=false;
+            core.Settings.AreDefaultContextMenusEnabled=true;
+            core.ContextMenuRequested+=(_,args)=>{
+                args.Handled=true;
+                if(epoch==generation && Wanted) GameMenuRequested?.Invoke();
+            };
             core.Settings.AreHostObjectsAllowed=false;
             core.Settings.IsWebMessageEnabled=false;
             core.Settings.IsPasswordAutosaveEnabled=false;

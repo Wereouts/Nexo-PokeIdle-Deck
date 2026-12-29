@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         AddButton(Actions,"Reiniciar",()=>Current.Restart());
         selectedSound.Click+=(_,_)=>ToggleSound(Current);
         Actions.Children.Add(selectedSound);
+        SetupUltra();
         var back=new Button {Content="Sair do foco"}; back.Click+=(_,_)=>ShowSection(previous.ToString());AccountTabs.Children.Add(back);
         RightRail.Visibility=Visibility.Visible;
         if(settings.Layout is DeckLayout.Monitoramento or DeckLayout.Dashboard)settings.Layout=DeckLayout.Grade;
@@ -332,6 +333,11 @@ public partial class MainWindow : Window
         focusButtons.Add(Tool("⛶","Alternar foco",()=>{SelectAccount(s,true);return Task.CompletedTask;}));
         Tool("↻","Reiniciar conta",s.Restart);
         soundButtons[s]=Tool("🔊","Silenciar",()=>{ToggleSound(s);return Task.CompletedTask;});
+        ultraButtons[s]=Tool("⚡ ULTRA","Modo ULTRA Economia do jogo",()=>ChangeUltra(s));
+        card.ContextMenu=UltraMenu(s);
+        s.GameMenuRequested+=()=>Dispatcher.InvokeAsync(()=>{
+            if(s.Browser?.IsVisible==true) card.ContextMenu.IsOpen=true;
+        });
         var power=Tool("▶","Ligar",s.TogglePower);
         var title=new TextBlock { Margin=new Thickness(8,0,2,0),FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,Cursor=Cursors.Hand };
         title.SetBinding(TextBlock.TextProperty,"Name"); title.SetBinding(ToolTipProperty,"StatusText");
