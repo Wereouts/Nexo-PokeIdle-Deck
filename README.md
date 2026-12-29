@@ -2,7 +2,7 @@
 
 # Nexo • PokeIdle Deck
 
-Acompanhe até quatro contas do [PokeIdle](https://pokeidle.io/) em uma janela do Windows. Veja todas em grade ou amplie uma para jogar. Cada conta mantém seu próprio login, histórico, som e extensões.
+Acompanhe até quatro contas do [PokeIdle](https://pokeidle.io/) em uma janela do Windows. Veja todas em grade ou amplie uma para jogar. Cada conta mantém seu próprio login, histórico e som.
 
 **[Baixar o Nexo para Windows x64](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases/latest/download/Nexo-Setup-x64.exe)** · [Ver versões](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases) · [Privacidade e segurança](SECURITY.md)
 
@@ -44,19 +44,6 @@ O Nexo pede ao navegador que descarte objetos JavaScript sem uso e reduza o cons
 Em **Desempenho**, acompanhe o gráfico ao longo do tempo. Os valores ao lado das contas incluem apenas a memória exclusiva de cada uma. Os processos compartilhados entram no total.
 
 ![Histórico de memória em Desempenho e resultado da otimização das quatro contas no canto inferior direito](docs/nexo-memoria.png)
-
-## Extensões por conta
-
-Abra **Extensões** e escolha a conta no seletor à esquerda. Em **Nesta conta**, use os cartões para ativar, desativar ou remover cada extensão.
-
-![Conta 1 selecionada com dois cartões de demonstração, um desativado e outro ativo](docs/nexo-biblioteca.png)
-
-- **Biblioteca do PC** procura extensões compatíveis já instaladas no Chrome, no Edge ou em outra conta do Nexo.
-- **Adicionar pasta** permite escolher uma extensão já extraída no computador.
-- **Lojas** abre a busca no navegador padrão.
-
-> [!IMPORTANT]
-> Extensões podem ler o que você digita. O Nexo pausa o preenchimento automático de senhas quando há extensões ativas na conta. Antes de entrar, desative as extensões e reinicie a conta. O **/hunt** é de terceiros e não acompanha o Nexo. [Consultar compatibilidade](EXTENSOES.md)
 
 ## Atualizações e dados pessoais
 

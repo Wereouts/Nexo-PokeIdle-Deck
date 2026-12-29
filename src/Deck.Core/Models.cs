@@ -13,15 +13,12 @@ public abstract class Observable : INotifyPropertyChanged
 public enum PerformanceProfile { Normal, Economico, UltraEconomico, AFK }
 public enum DeckLayout { Grade, Principal, Abas, Monitoramento, Dashboard, Personalizado, Colunas, Linhas, Cinema }
 public enum SessionState { Parada, Inicializando, Carregando, PaginaCarregada, Conectada, Desconectada, Reconectando, Falha, Suspensa }
-public sealed record DeckExtension(string Folder, bool Enabled, string Id="");
 public sealed class AccountSettings
 {
     public int Slot { get; set; }
     public string Name { get; set; } = "";
     public bool Muted { get; set; }
     public bool AutoStart { get; set; }
-    public List<DeckExtension> Extensions { get; set; } = [];
-    public bool ExtensionEnabled { get; set; }
     public string LastState { get; set; } = "Parada";
     public string ProfileName => $"conta{Slot}";
 }
@@ -39,7 +36,6 @@ public sealed class DeckSettings
     public bool StartWithWindows { get; set; }
     public int LogDays { get; set; } = 14;
     public int HistoryDays { get; set; } = 7;
-    public string ExtensionFolder { get; set; } = "";
     public int SelectedSlot { get; set; } = 1;
     public double Split { get; set; } = .5;
     public double RowSplit { get; set; } = .5;
@@ -48,14 +44,6 @@ public sealed class DeckSettings
     public void Validate()
     {
         if (Version != 1 || Accounts is null || Accounts.Length != 4 || !Accounts.Select(a => a.Slot).Order().SequenceEqual([1,2,3,4])) throw new InvalidDataException("São necessários exatamente quatro slots únicos (1–4).");
-        foreach(var a in Accounts)
-        {
-            a.Extensions ??= [];
-            if(a.ExtensionEnabled && a.Extensions.Count==0 && !string.IsNullOrWhiteSpace(ExtensionFolder))
-                a.Extensions.Add(new(ExtensionFolder,true));
-            a.ExtensionEnabled=false;
-        }
-        ExtensionFolder="";
         if (!Enum.IsDefined(Profile) || !Enum.IsDefined(Layout) || SelectedSlot is < 1 or > 4) throw new InvalidDataException("Configuração inválida.");
         if (Order is null || !Order.Order().SequenceEqual([1,2,3,4])) throw new InvalidDataException("Ordem de contas inválida.");
         if (!double.IsFinite(Split) || !double.IsFinite(RowSplit) || Split is < .2 or > .8 || RowSplit is < .2 or > .8) throw new InvalidDataException("Proporções inválidas.");

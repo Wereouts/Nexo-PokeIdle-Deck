@@ -88,7 +88,7 @@ public static class SelfTest
             foreach(var layout in new[]{DeckLayout.Grade,DeckLayout.Cinema,DeckLayout.Abas})
             {
                 window.ShowSection(layout.ToString());
-                foreach(var tool in new[]{"Dashboard","Logs","Extensões","Configurações","Monitoramento"})
+                foreach(var tool in new[]{"Dashboard","Logs","Configurações","Monitoramento"})
                 {
                     window.ShowSection(tool);
                     Assert(window.ReturnButton.IsVisible,"Voltar ausente em "+tool);
@@ -118,53 +118,6 @@ public static class SelfTest
             var until=DateTime.UtcNow.AddSeconds(20); while(s.State==SessionState.Reconectando && DateTime.UtcNow<until) await Task.Delay(100);
             await Loaded(s);
         });
-        await Check("Extensão MV3 local de teste (não /hunt)",async()=>
-        {
-            var folder=Path.Combine(App.DataRoot,"test-extension"); Directory.CreateDirectory(folder);
-            File.WriteAllText(Path.Combine(folder,"manifest.json"),"{\"manifest_version\":3,\"name\":\"Deck test\",\"version\":\"1.0\",\"content_scripts\":[{\"matches\":[\"https://pokeidle.io/*\"],\"js\":[\"marker.js\"]}]}");
-            File.WriteAllText(Path.Combine(folder,"marker.js"),"document.documentElement.setAttribute('data-deck-extension','ok');");
-            var s=model.Accounts[0]; await s.ChangeExtension(folder,true); await Task.Delay(1000); await Loaded(s);
-            try
-            {
-                for(int i=0;i<25;i++)
-                {
-                    if(await s.Browser!.CoreWebView2.ExecuteScriptAsync("document.documentElement.getAttribute('data-deck-extension')")=="\"ok\"")break;
-                    if(i==10)s.Browser.CoreWebView2.Reload();
-                    await Task.Delay(200);
-                }
-                Assert(await s.Browser!.CoreWebView2.ExecuteScriptAsync("document.documentElement.getAttribute('data-deck-extension')")=="\"ok\"","Content script não executou");
-                foreach(var other in model.Accounts.Skip(1))
-                {
-                    var core=other.Browser!.CoreWebView2;
-                    core.Reload();
-                    await Task.Delay(700); await Loaded(other);
-                    Assert(await core.ExecuteScriptAsync("document.documentElement.hasAttribute('data-deck-extension')")=="false","Script executado no perfil "+other.Account.Slot);
-                    Assert(!(await core.Profile.GetBrowserExtensionsAsync()).Any(x=>x.Name=="Deck test" && x.IsEnabled),"Deck test ativa no perfil "+other.Account.Slot);
-                }
-            }
-            finally { await s.ChangeExtension(folder,false); }
-            var second=folder+"2";
-            Directory.CreateDirectory(second);
-            File.WriteAllText(Path.Combine(second,"manifest.json"),File.ReadAllText(Path.Combine(folder,"manifest.json")).Replace("Deck test","Deck second"));
-            File.Copy(Path.Combine(folder,"marker.js"),Path.Combine(second,"marker.js"),true);
-            await s.ChangeExtension(second,true);
-            model.Save();
-            Assert(model.Store.Load().Accounts[0].Extensions.Count==2,"Lista não salva");
-            window.ShowSection("Extensões"); window.ExtAccount.SelectedIndex=0;
-            await Task.Delay(250); Capture("ui-extensions"); window.ShowSection("Grade");
-            var list=await s.Browser!.CoreWebView2.Profile.GetBrowserExtensionsAsync();
-            Assert(list.Any(x=>x.Name=="Deck second" && x.IsEnabled) && list.Any(x=>x.Name=="Deck test" && !x.IsEnabled),"Ativação independente");
-            await s.ChangeExtension(second,null);
-            await s.ChangeExtension(folder,null);
-        });
-        await Check("Pasta ausente não ativa nem salva extensão",async()=>
-        {
-            var s=model.Accounts[0];
-            try { await s.ChangeExtension("",true); throw new Exception("Ativação indevida"); }
-            catch(InvalidDataException) { }
-            model.Save();
-            Assert(!model.Store.Load().Accounts[0].Extensions.Any(x=>x.Enabled),"Preferência inválida persistida");
-        });
         await Check("Telemetria real e integridade SQLite",async()=> { await Task.Delay(2500); Assert(model.LastSample?.Processes>=5,"Processos não enumerados"); Assert(model.Store.Integrity()=="ok","SQLite inconsistente"); model.Save(); Assert(model.Store.Load().Accounts.Length==4,"Slots não persistiram"); });
         await Check("Memória individual medida para os quatro perfis",async()=>
         {
@@ -184,12 +137,6 @@ public static class SelfTest
             try
             {
                 login.Save("teste","abc123");
-                var testExt=Path.Combine(App.DataRoot,"test-extension");
-                await model.Accounts[0].ChangeExtension(testExt,true);
-                try {
-                    await Loaded(model.Accounts[0]);
-                    Assert((await login.TryOnce(core,()=>true)).Contains("pausado"),"Extensão ativa não bloqueou login");
-                } finally { await model.Accounts[0].ChangeExtension(testExt,null); }
                 await model.Accounts[0].Restart();
                 core=model.Accounts[0].Browser!.CoreWebView2;
                 await Loaded(model.Accounts[0]);
@@ -200,7 +147,7 @@ public static class SelfTest
                     """);
                 await Task.Delay(200);
                 var outcome=await login.TryOnce(core,()=>true).WaitAsync(TimeSpan.FromSeconds(6));
-                Assert(outcome.StartsWith("Login enviado"),outcome+" "+string.Join(",",(await core.Profile.GetBrowserExtensionsAsync()).Where(x=>x.IsEnabled).Select(x=>x.Id)));
+                Assert(outcome.StartsWith("Login enviado"),outcome);
                 Assert(await core.ExecuteScriptAsync("window.count===1 && document.forms[0].method==='post' && document.querySelector('#login-id').value==='teste' && document.querySelector('#login-senha').value==='abc123'")=="true","Envio local falhou");
             }
             finally { if(login.Exists)login.Forget(); }
@@ -265,8 +212,7 @@ public static class SelfTest
         });
         window.ShowSection("Dashboard"); await Task.Delay(500); Capture("ui-dashboard");
         File.WriteAllText(Path.Combine(App.DataRoot,"persist-marker"),"test");
-        File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"selftest-results.json"),JsonSerializer.Serialize(new {at=DateTimeOffset.UtcNow,webview=model.Manager.Environment?.BrowserVersionString,previousRun,results,pending=new[]{"Login e atividade reais do jogo","/hunt real","Windows bloqueado","Internet interrompida fisicamente","Teste de carga autenticada 24h"}},new JsonSerializerOptions {WriteIndented=true}));
-        foreach(var a in model.Accounts) a.Account.Extensions.Clear();
+        File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"selftest-results.json"),JsonSerializer.Serialize(new {at=DateTimeOffset.UtcNow,webview=model.Manager.Environment?.BrowserVersionString,previousRun,results,pending=new[]{"Login e atividade reais do jogo","Windows bloqueado","Internet interrompida fisicamente","Teste de carga autenticada 24h"}},new JsonSerializerOptions {WriteIndented=true}));
         window.Quit();
     }
 }

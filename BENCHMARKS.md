@@ -29,7 +29,7 @@ Não há redução monotônica de RAM entre os perfis e os picos de CPU variam. 
 
 ## Ensaio autenticado e longo — pendente
 
-Abra o aplicativo, autentique contas autorizadas e confirme atividade diretamente no jogo. Mantenha hardware, resolução, Runtime, extensões, Pokémon/caça e rede comparáveis. Repita três vezes cada cenário em ordem alternada, com pelo menos cinco minutos de aquecimento e 30 minutos de coleta. Exporte diagnóstico e histórico, anote desconexões e progresso observado. Teste abas/grade/minimizado/bloqueado. Sem isso, não generalizar a medição sintética.
+Abra o aplicativo, autentique contas autorizadas e confirme atividade diretamente no jogo. Mantenha hardware, resolução, Runtime, Pokémon/caça e rede comparáveis. Repita três vezes cada cenário em ordem alternada, com pelo menos cinco minutos de aquecimento e 30 minutos de coleta. Exporte diagnóstico e histórico, anote desconexões e progresso observado. Teste abas/grade/minimizado/bloqueado. Sem isso, não generalizar a medição sintética.
 
 Para 24 horas, use `.\scripts\soak.ps1 -Hours 24 -IntervalSeconds 30` com exatamente um deck aberto. O script monitora descendentes via Win32_Process e exporta CSV; não autentica contas nem altera suspensão do Windows. Verifique manualmente atividade em intervalos definidos, estado da rede e eventual aumento de memória. O desktop não deve estar suspenso/hibernando. Analise a inclinação após aquecimento junto com threads, handles e eventos; não confunda crescimento normal de cache com vazamento.
 

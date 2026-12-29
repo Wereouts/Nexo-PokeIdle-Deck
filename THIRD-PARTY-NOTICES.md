@@ -1,6 +1,6 @@
 # Dependências de terceiros
 
-Código do deck desenvolvido sem copiar implementações dos repositórios de referência. `.research` não integra a distribuição. Imagens, logos e extensões de terceiros não foram incorporados.
+Código do deck desenvolvido sem copiar implementações dos repositórios de referência. `.research` não integra a distribuição. Imagens e logos de terceiros não foram incorporados.
 
 | Componente | Condições / fonte |
 |---|---|

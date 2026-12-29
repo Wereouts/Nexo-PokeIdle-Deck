@@ -21,4 +21,4 @@ Não há GC.Collect periódico, EmptyWorkingSet, redução forçada de prioridad
 
 WebView2/Chromium decide throttling conforme visibilidade e estado do processo. Abas ocultas e janela minimizada podem reduzir renderização e cadência de timers. Não modificamos `document.hidden`, `visibilityState`, setTimeout ou setInterval. A existência de WebSocket não prova progressão. O supervisor espera 45 s após fechamento explícito do último socket observado para deixar o jogo tentar reconectar; silêncio de rede não desencadeia recuperação.
 
-Benchmark sintético local caracteriza overhead somente. A comparação com 1/2/4 contas reais exige mesma máquina, Runtime, duração, atividade, resolução, extensões e condições térmicas. Validar progresso de jogo em cada cenário. Ensaio de 24 horas permanece pendente.
+Benchmark sintético local caracteriza overhead somente. A comparação com 1/2/4 contas reais exige mesma máquina, Runtime, duração, atividade, resolução e condições térmicas. Validar progresso de jogo em cada cenário. Ensaio de 24 horas permanece pendente.

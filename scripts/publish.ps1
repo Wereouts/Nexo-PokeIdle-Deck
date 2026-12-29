@@ -5,7 +5,7 @@ try {
     $stage=Join-Path $PWD ('artifacts/staging/'+[guid]::NewGuid().ToString('N')+'/win-x64')
     dotnet publish src/Deck.Desktop -c Release -r win-x64 --self-contained true -p:RuntimeFrameworkVersion=10.0.16 -p:PublishSingleFile=false -p:PublishTrimmed=false -p:RestorePackagesPath="$PWD/.nuget/packages" -o $stage
     if ($LASTEXITCODE -ne 0) { throw 'Publicação falhou' }
-    Copy-Item README.md,ARQUITETURA.md,REFERENCIAS.md,OTIMIZACOES.md,BENCHMARKS.md,EXTENSOES.md,TROUBLESHOOTING.md,THIRD-PARTY-NOTICES.md,VALIDACAO.md -Destination $stage
+    Copy-Item README.md,ARQUITETURA.md,REFERENCIAS.md,OTIMIZACOES.md,BENCHMARKS.md,TROUBLESHOOTING.md,THIRD-PARTY-NOTICES.md,VALIDACAO.md -Destination $stage
     Copy-Item licenses -Destination $stage -Recurse
     Copy-Item docs -Destination $stage -Recurse
     Copy-Item src/Deck.Desktop/Assets/Nexo.png -Destination (Join-Path $stage 'docs')

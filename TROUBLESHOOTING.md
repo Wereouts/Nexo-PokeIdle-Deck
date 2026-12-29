@@ -18,7 +18,7 @@ Falhas transitórias: backoff exponencial com jitter, até cinco tentativas por 
 
 ## Dados, cache e backup
 
-Backup SQLite inclui preferências e histórico, não cookies. Importação cria backup prévio; não habilita extensões nem início automático de contas vindo de arquivo. Reinicie para aplicar totalmente. Banco corrompido é preservado como `.corrupt-<timestamp>` com sidecars; um banco limpo é criado e a UI avisa. Para recuperar backup, encerre completamente, preserve o banco atual e substitua-o pelo backup verificado. Nunca sobrescreva SQLite aberto.
+Backup SQLite inclui preferências e histórico, não cookies. Importação cria backup prévio; desativa o início automático das contas importadas. Reinicie para aplicar totalmente. Banco corrompido é preservado como `.corrupt-<timestamp>` com sidecars; um banco limpo é criado e a UI avisa. Para recuperar backup, encerre completamente, preserve o banco atual e substitua-o pelo backup verificado. Nunca sobrescreva SQLite aberto.
 
 Limpar cache usa apenas `DiskCache` e não apaga cookies/storage. Logs exportados pelo painel limitam-se ao buffer filtrado de até 1.000 entradas; os arquivos rotacionados permanecem no diretório de logs. Alterar retenção de logs requer reiniciar. Não compartilhe o diretório WebView2 como diagnóstico.
 

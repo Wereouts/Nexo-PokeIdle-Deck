@@ -26,18 +26,9 @@ internal sealed class LocalLogin(string profile)
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
 
-    // WebView2 also reports its built-in clipboard and PDF components in clean profiles.
-    internal static bool IsRuntimeComponent(string id) =>
-        id is "dgiklkfkllikcanfonkcabmbdfmgleag" or "mhjfbmdgcfjbbpaeojofohoefgiehjai";
-
-    private static async Task<bool> HasExtension(CoreWebView2 core) =>
-        (await core.Profile.GetBrowserExtensionsAsync()).Any(x=>x.IsEnabled && !IsRuntimeComponent(x.Id));
-
     internal async Task<string> TryOnce(CoreWebView2 core,Func<bool> current)
     {
         if(!Exists)return "Sem acesso salvo";
-        const string blocked="Login automático pausado. Desative as extensões desta conta e reinicie a conta para entrar.";
-        if(await HasExtension(core))return blocked;
         const string address="https://pokeidle.io/app";
         const string check="""
             if(location.origin!=='https://pokeidle.io'||location.href!=='https://pokeidle.io/app'||window!==top)return false;
@@ -56,8 +47,6 @@ internal sealed class LocalLogin(string profile)
             await Task.Delay(1500);
             if(!current()||core.Source!=address)return "Sessão ou página alterada";
             if(await core.ExecuteScriptAsync("(()=>{"+check+"return true})()")!="true")continue;
-            if(!current()||core.Source!=address||!Exists)break;
-            if(await HasExtension(core))return blocked;
             if(!current()||core.Source!=address||!Exists)break;
             var clear=ProtectedData.Unprotect(File.ReadAllBytes(FileName),scope,DataProtectionScope.CurrentUser);
             try

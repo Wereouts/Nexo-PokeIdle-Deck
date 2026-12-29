@@ -1,12 +1,14 @@
 # Registro de validação
 
+## 29/12/2026
+
+Compilação Release sem avisos ou erros. Passaram 9 testes do núcleo e 19 testes do aplicativo com perfis locais novos. Na segunda execução, os 20 testes passaram, incluindo a persistência dos cookies das quatro contas. Os testes usaram páginas locais.
+
 ## Retomada em 19/12/2026
 
-Build Release sem avisos ou erros, 10/10 testes do núcleo e 13/13 de integração em duas execuções independentes. O relatório atualizado fica em artifacts/selftest-results.json. A extensão MV3 de teste executou na primeira conta e seu marcador permaneceu ausente nas outras três após recarga. O coletor passou a interromper o ensaio se perder o WebView2 ou detectar uma lacuna prolongada.
+Build Release sem avisos ou erros, 10/10 testes do núcleo e 13/13 de integração em duas execuções independentes. O relatório atualizado fica em artifacts/selftest-results.json. O coletor passou a interromper o ensaio se perder o WebView2 ou detectar uma lacuna prolongada.
 
 O usuário realizou os logins manualmente. O log de 18/12 confirma handshakes nas quatro contas entre 22h42 e 22h45. Às 22h52 os quatro controles fecharam. Após a reabertura às 22h53, o segundo CSV registrou um único processo até 22h59. Nenhum dos dois ensaios comprova 24 horas de operação.
-
-Os dois erros das 22h46 registravam somente InvalidDataException. A ativação individual podia salvar uma preferência inválida antes de conferir a pasta. O fluxo corrigido verifica a pasta antes da alteração e registra o motivo da recusa. O teste adicional cobre a preferência no banco e o teste MV3 verifica também os outros três perfis.
 
 ## Fases
 
@@ -15,9 +17,8 @@ Os dois erros das 22h46 registravam somente InvalidDataException. A ativação i
 3. Segundo plano: minimizar/X preservaram controles; retomada testada; queda real do renderizador via CDP Page.crash na fixture recuperada. Nunca executado contra conta real.
 4. Otimização: intervalos/perfis, CPU/RAM reais e heurística testados; runner de 12 cenários sintéticos. Atividade de jogo não validada.
 5. Interface: seis layouts preservaram identidades de WebViews; grade e dashboard foram renderizados pelo WPF, inspecionados e tiveram contraste corrigido. Imagens em `artifacts/validation/ui-shell.png` e `ui-dashboard.png`. Essas capturas da árvore visual não capturam superfícies HWND do WebView2. Controle nativo de inspeção visual indisponível nesta sessão (pipe ausente).
-6. Extensões: MV3 local de teste carregou e executou. /hunt real pendente por necessidade de cópia autorizada e conta autenticada.
-7. Robustez: SQLite, backup, retenção, quarentena, JSON, limites de slots, backoff e manifesto verificados. Logs com rotação e buffer limitado.
-8. Publicação: distribuição Windows x64 portátil; teste 24 h, bloqueio do Windows e login real permanecem pendentes.
+6. Robustez: SQLite, backup, retenção, quarentena, JSON, limites de slots, e backoff verificados. Logs com rotação e buffer limitado.
+7. Publicação: distribuição Windows x64 portátil; teste 24 h, bloqueio do Windows e login real permanecem pendentes.
 
 ## Testes executáveis
 
@@ -34,7 +35,6 @@ Os dois erros das 22h46 registravam somente InvalidDataException. A ativação i
 | Queda WebView2 | PASS, Page.crash na fixture; renderizador recriado |
 | Falha temporária da internet/reconexão | PASS para eventos de rede simulados; corte físico não feito |
 | Layouts e perfis | PASS, identidade dos controles preservada |
-| Extensão | PASS MV3 própria; /hunt não testado |
 | Preferências/backup/retomada | PASS SQLite/JSON |
 | Windows bloqueado | Pendente, requer sessão de teste apropriada |
 | Execução ≥24 h | Pendente; runner disponível |

@@ -14,10 +14,6 @@ O Nexo não oferece anonimato. O jogo, seus provedores e os serviços de autenti
 
 O Nexo limita a navegação principal a HTTPS nos domínios pokeidle.io, www.pokeidle.io, accounts.google.com e discord.com. Outros redirecionamentos podem ser bloqueados. A lista não filtra todos os recursos, quadros e conexões de rede da página. O preenchimento automático é restrito ao formulário em https://pokeidle.io/app.
 
-## Extensões
-
-Extensões são código de terceiros. Podem ler o que é digitado, alterar páginas, acessar a sessão e transmitir informações. Validar o manifesto não garante que os scripts sejam seguros. Arquivos locais também podem mudar após a aprovação. Não use extensões de origem desconhecida. Antes de entrar, desative as extensões da conta e reinicie a conta. Não digite senhas em páginas com extensões ativas.
-
 ## Instalação e relatos
 
 Baixe o instalador em **Releases**. O executável não possui assinatura Authenticode do projeto. No PowerShell, compare o resultado de `Get-FileHash .\Nexo-Setup-x64.exe -Algorithm SHA256` com o hash da versão. O hash ajuda a detectar alterações, mas não substitui a assinatura do editor.

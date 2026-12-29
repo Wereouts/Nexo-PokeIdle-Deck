@@ -232,7 +232,7 @@ public partial class MainWindow : Window
         var user=new TextBox { MaxLength=64 };
         var password=new PasswordBox { MaxLength=72,Padding=new Thickness(8),Margin=new Thickness(3) };
         panel.Children.Add(new TextBlock {Text=(a.Login.Exists?"Acesso salvo. Preencha para substituir.":"Cadastre o acesso local do jogo.")+
-            " O Windows protege os dados deste usuário. Ao iniciar, o deck tenta entrar uma vez em pokeidle.io/app. Com extensões ativas, a senha não será preenchida. Desative as extensões e reinicie a conta para entrar.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(4,0,4,16)});
+            " O Windows protege os dados deste usuário. Ao iniciar, o deck tenta entrar uma vez em pokeidle.io/app.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(4,0,4,16)});
         panel.Children.Add(new TextBlock {Text="E-mail ou nome de usuário"});
         panel.Children.Add(user);
         panel.Children.Add(new TextBlock {Text="Senha"});
@@ -409,12 +409,11 @@ public partial class MainWindow : Window
         ToolHeader.Visibility=game?Visibility.Collapsed:Visibility.Visible;
         if(game)Model.Settings.Layout=layout;
         section=target; PageTitle.Text=target switch { "Grade"=>"Seu deck", "Principal"=>"Conta principal", "Abas"=>"Foco em uma conta", "Monitoramento"=>"Contas e saúde", "Dashboard"=>"Desempenho", _=>target };
-        foreach(var p in new FrameworkElement[]{DeckPanel,DashboardPanel,LogsPanel,SettingsPanel,ExtensionsPanel}) p.Visibility=Visibility.Collapsed;
+        foreach(var p in new FrameworkElement[]{DeckPanel,DashboardPanel,LogsPanel,SettingsPanel}) p.Visibility=Visibility.Collapsed;
         if(game || target=="Monitoramento") { DeckPanel.Visibility=Visibility.Visible; ApplyLayout(); }
         else if(target=="Dashboard") { DashboardPanel.Visibility=Visibility.Visible; _=RefreshChart(); }
         else if(target=="Logs") { LogsPanel.Visibility=Visibility.Visible; RefreshLogs(); }
         else if(target=="Configurações") { LoadSettingsFields(); SettingsPanel.Visibility=Visibility.Visible; }
-        else if(target=="Extensões") { ExtensionsPanel.Visibility=Visibility.Visible; OpenExtensions(); }
         if(ready) Model.Save();
     }
     private void ApplyLayout()
@@ -525,23 +524,22 @@ public partial class MainWindow : Window
     private void ClearLogs(object sender,RoutedEventArgs e) { App.Logs.Clear(); RefreshLogs(); Model.Status="Painel limpo; arquivos mantidos conforme retenção."; }
     private string? SavePath(string file,string filter) { var d=new SaveFileDialog { FileName=file,Filter=filter }; return d.ShowDialog(this)==true?d.FileName:null; }
     private async void ExportLogs(object sender,RoutedEventArgs e)=>await Run(()=> { var ext=(string)((Button)sender).Tag; if(SavePath("deck-logs."+ext,$"Arquivo {ext}|*.{ext}") is {} p) File.WriteAllText(p,ext=="json"?JsonSerializer.Serialize(FilterLogs(),new JsonSerializerOptions { WriteIndented=true }):string.Join(Environment.NewLine,FilterLogs().Select(r=>r.ToString()))); return Task.CompletedTask; });
-    private async void ExportSettings(object sender,RoutedEventArgs e)=>await Run(()=> { if(SavePath("deck-config.json","JSON|*.json") is {} p) File.WriteAllText(p,JsonSerializer.Serialize(PortableSettings(),new JsonSerializerOptions { WriteIndented=true })); return Task.CompletedTask; });
+    private async void ExportSettings(object sender,RoutedEventArgs e)=>await Run(()=> { if(SavePath("deck-config.json","JSON|*.json") is {} p) File.WriteAllText(p,JsonSerializer.Serialize(Model.Settings,new JsonSerializerOptions { WriteIndented=true })); return Task.CompletedTask; });
     private async void ImportSettings(object sender,RoutedEventArgs e)=>await Run(()=>
     {
         var d=new OpenFileDialog { Filter="Configurações JSON|*.json" }; if(d.ShowDialog(this)!=true)return Task.CompletedTask;
         if(new FileInfo(d.FileName).Length>1024*1024)throw new InvalidDataException("Arquivo muito grande.");
         var s=JsonSerializer.Deserialize<DeckSettings>(File.ReadAllText(d.FileName))??throw new InvalidDataException("JSON inválido."); s.Validate();
-        // Never activate local code or auto-start sessions through an imported file.
-        s.ExtensionFolder=""; foreach(var a in s.Accounts) { a.Extensions=[]; a.ExtensionEnabled=false; a.AutoStart=false; }
+        foreach(var a in s.Accounts) a.AutoStart=false;
         Model.Store.Backup(Path.Combine(App.DataRoot,"before-import-"+DateTime.UtcNow.ToString("yyyyMMddHHmmss")+".db"));
-        Model.Store.Save(s); Model.Status="Importado. Reinicie o aplicativo para aplicar. Extensões e início automático desativados.";
+        Model.Store.Save(s); Model.Status="Importado. Reinicie o aplicativo para aplicar. Início automático desativado.";
         // Prevent shutdown from overwriting the imported settings.
         CopyImported(s); return Task.CompletedTask;
     });
     private void CopyImported(DeckSettings s)
     {
-        var t=Model.Settings; t.CloseToTray=s.CloseToTray; t.MinimizeToTray=s.MinimizeToTray; t.LightTheme=s.LightTheme; t.Profile=s.Profile; t.Layout=s.Layout; t.LogDays=s.LogDays; t.HistoryDays=s.HistoryDays; t.Order=s.Order; t.Split=s.Split; t.RowSplit=s.RowSplit; t.SelectedSlot=s.SelectedSlot; t.AutoOptimize=s.AutoOptimize; t.ScheduledOptimization=s.ScheduledOptimization; t.OptimizationMinutes=s.OptimizationMinutes; t.ExtensionFolder="";
-        foreach(var a in Model.Accounts) { var imported=s.Accounts.Single(x=>x.Slot==a.Account.Slot); a.Name=imported.Name; a.SetMuted(imported.Muted); a.Account.AutoStart=false; a.Account.ExtensionEnabled=false; a.Account.Extensions=[]; }
+        var t=Model.Settings; t.CloseToTray=s.CloseToTray; t.MinimizeToTray=s.MinimizeToTray; t.LightTheme=s.LightTheme; t.Profile=s.Profile; t.Layout=s.Layout; t.LogDays=s.LogDays; t.HistoryDays=s.HistoryDays; t.Order=s.Order; t.Split=s.Split; t.RowSplit=s.RowSplit; t.SelectedSlot=s.SelectedSlot; t.AutoOptimize=s.AutoOptimize; t.ScheduledOptimization=s.ScheduledOptimization; t.OptimizationMinutes=s.OptimizationMinutes;
+        foreach(var a in Model.Accounts) { var imported=s.Accounts.Single(x=>x.Slot==a.Account.Slot); a.Name=imported.Name; a.SetMuted(imported.Muted); a.Account.AutoStart=false; }
         RefreshSound();
         LoadSettingsFields();
         ScheduleOptimization();

@@ -30,7 +30,7 @@ public sealed class SessionManager : IDisposable
     {
         try
         {
-            var env = await CoreWebView2Environment.CreateAsync(null, dataPath, new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true });
+            var env = await CoreWebView2Environment.CreateAsync(null, dataPath);
             Environment = env;
             env.BrowserProcessExited += (_, e) =>
             {
@@ -68,7 +68,6 @@ public sealed class AccountSession : Observable, IDisposable
     private int generation;
     private SessionState state;
     private string lastError = "—";
-    private string extensionStatus = "Desativada";
     private DateTimeOffset? connectedAt;
     public AccountSettings Account { get; }
     internal LocalLogin Login=>new(Account.ProfileName);
@@ -95,11 +94,6 @@ public sealed class AccountSession : Observable, IDisposable
     private async Task LoginOnce(CoreWebView2 c)
     {
         if(manager.TestMode||!Login.Exists||IsConnected)return;
-        if(Account.Extensions.Any(x=>x.Enabled))
-        {
-            LoginStatus="Login automático pausado. Desative as extensões e reinicie a conta.";
-            return;
-        }
         int request=++loginRequest;
         LoginStatus="Aguardando formulário ou sessão";
         try
@@ -129,7 +123,6 @@ public sealed class AccountSession : Observable, IDisposable
     public bool IsConnected => State == SessionState.Conectada;
     public string StatusText => State switch { SessionState.PaginaCarregada => "Página carregada · login/jogo não verificado", SessionState.Conectada => "WebSocket conectado · atividade não verificada", _ => State.ToString() };
     public string LastError { get => lastError; private set => Set(ref lastError,value); }
-    public string ExtensionStatus { get => extensionStatus; private set => Set(ref extensionStatus,value); }
     public string Name { get => Account.Name; set { if (string.IsNullOrWhiteSpace(value) || value.Length>40) return; Account.Name=value.Trim(); Raise(); } }
     public string Uptime => connectedAt is { } at ? (DateTimeOffset.UtcNow-at).ToString(@"dd\.hh\:mm\:ss") : "—";
     public string Activity => "Atividade de jogo: não verificada";
@@ -205,8 +198,6 @@ public sealed class AccountSession : Observable, IDisposable
                 // BrowserProcessExited is coordinated once by the shared environment.
             };
             await ObserveSockets(core,epoch);
-            // Do not navigate if the profile's extension state could not be verified.
-            await ApplyExtension(false);
             if (epoch==generation && Wanted) core.Navigate(manager.TestMode?"https://pokeidle.io/index.html":"https://pokeidle.io/app");
         }
         catch (Exception e) { if(!Wanted||manager.Stopping)return; Wanted=false; LastError=e.GetType().Name; DestroyView(); Transition(SessionState.Falha,"Inicialização falhou; verifique Runtime e diagnóstico"); Log.ForContext("Slot",Account.Slot).Error("Inicialização falhou: {Type} HRESULT {Code}",e.GetType().Name,e.HResult); }
@@ -276,61 +267,6 @@ public sealed class AccountSession : Observable, IDisposable
         CancelLogin(); generation++; PrivateMb=null;
         foreach(var (receiver,handler) in receivers) receiver.DevToolsProtocolEventReceived-=handler;
         receivers.Clear(); sockets.Clear(); candidates.Clear(); Surface.Content=null; Browser?.Dispose(); Browser=null; connectedAt=null;
-    }
-    public async Task ChangeExtension(string folder,bool? enabled)
-    {
-        await lifecycle.WaitAsync();
-        CancelLogin();
-        var original=Account.Extensions;
-        try
-        {
-            if(enabled==true) ExtensionPolicy.ValidateFolder(folder);
-            var next=original.ToList();
-            int index=next.FindIndex(x=>StringComparer.OrdinalIgnoreCase.Equals(x.Folder,folder));
-            if(index<0 && enabled!=null) next.Add(new(folder,enabled.Value));
-            else if(index>=0 && enabled==null) next.RemoveAt(index);
-            else if(index>=0) next[index]=next[index] with {Enabled=enabled==true};
-            try { await ApplyExtension(true,next); }
-            catch { await ApplyExtension(false,original); throw; }
-            Account.Extensions=next;
-        }
-        finally { lifecycle.Release(); }
-    }
-
-    private async Task ApplyExtension(bool reload,List<DeckExtension>? desired=null)
-    {
-        var items=desired??Account.Extensions;
-        if(Browser?.CoreWebView2 is not {} core) { ExtensionStatus="Alterações ao ligar a conta"; return; }
-        var installed=await core.Profile.GetBrowserExtensionsAsync();
-        foreach(var ext in installed)
-        {
-            if(LocalLogin.IsRuntimeComponent(ext.Id))continue;
-            if(!items.Any(x=>x.Id==ext.Id && x.Enabled) && ext.IsEnabled) await ext.EnableAsync(false);
-            if(!items.Any(x=>x.Id==ext.Id) && Account.Extensions.Any(x=>x.Id==ext.Id)) await ext.RemoveAsync();
-        }
-        var errors=new List<string>();
-        for(int i=0;i<items.Count;i++)
-        {
-            var item=items[i];
-            if(!item.Enabled) continue;
-            var existing=installed.FirstOrDefault(x=>x.Id==item.Id);
-            try
-            {
-                ExtensionPolicy.ValidateFolder(item.Folder);
-                var ext=existing??await core.Profile.AddBrowserExtensionAsync(item.Folder);
-                if(items.Where((_,j)=>j!=i).Any(x=>x.Id==ext.Id)) throw new InvalidDataException("Extensão já cadastrada.");
-                items[i]=item with {Id=ext.Id};
-                await ext.EnableAsync(true);
-            }
-            catch(Exception)
-            {
-                if(existing?.IsEnabled==true) await existing.EnableAsync(false);
-                if(reload) throw;
-                errors.Add(Path.GetFileName(item.Folder));
-            }
-        }
-        ExtensionStatus=errors.Count==0 ? $"{items.Count(x=>x.Enabled)} ativa(s)" : "Falha ao carregar "+string.Join(", ",errors);
-        if(reload) core.Reload();
     }
     public async Task ClearCache()
     {
