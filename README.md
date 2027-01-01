@@ -6,7 +6,7 @@ Acompanhe até quatro contas do [PokeIdle](https://pokeidle.io/) em uma janela d
 
 **[Baixar o Nexo para Windows x64](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases/latest/download/Nexo-Setup-x64.exe)** · [Ver versões](https://github.com/Wereouts/Nexo-PokeIdle-Deck/releases) · [Privacidade e segurança](SECURITY.md)
 
-![Grade do Nexo com quatro contas, menu em pixel art à esquerda e painel de otimização à direita](docs/nexo-contas.png)
+![Grade do Nexo com quatro contas, menu em pixel art à esquerda e painel de otimização à direita](docs/pixel-contas.png)
 
 *Capturas com perfis de demonstração.*
 
@@ -50,7 +50,7 @@ Use **ULTRA 0/4**, ao lado de **Som**, para ativar o modo do jogo nas quatro con
 
 Clique em **Otimizar abertas** no painel direito. Em cerca de 15 segundos, o Nexo pede ao navegador que descarte o que o jogo não usa mais. A página não recarrega e a conta continua conectada. O painel mostra a memória antes e depois. A página **Otimizar** mostra o resultado de cada conta.
 
-![Página Otimizar com o andamento por conta, os modos de economia e as opções automáticas](docs/nexo-agendamento.png)
+![Página Otimizar com o andamento por conta, os modos de economia e as opções automáticas](docs/pixel-otimizar.png)
 
 ### Modos de economia
 
@@ -73,7 +73,7 @@ O ganho depende do que o jogo acumulou. A memória pode ficar igual ou subir dur
 
 Em **Consumo**, acompanhe o gráfico e veja em que parte a memória está. Os valores ao lado das contas incluem apenas a memória exclusiva de cada uma.
 
-![Página Consumo com o gráfico de memória do deck e a lista de processos](docs/nexo-memoria.png)
+![Página Consumo com o gráfico de memória do deck e a lista de processos](docs/pixel-consumo.png)
 
 ## Atualizações e dados pessoais
 
