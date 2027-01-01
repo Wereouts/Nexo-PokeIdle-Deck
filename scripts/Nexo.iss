@@ -1,7 +1,7 @@
 [Setup]
 AppId=Nexo.PokeIdleDeck
 AppName=Nexo PokeIdle Deck
-AppVersion=0.3.1
+AppVersion=0.4.0
 AppPublisher=Nexo PokeIdle Deck
 DefaultDirName={localappdata}\Programs\Nexo PokeIdle Deck
 PrivilegesRequired=lowest
