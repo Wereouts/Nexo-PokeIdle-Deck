@@ -50,7 +50,29 @@ public sealed class SessionManager : IDisposable
         foreach (var s in Sessions) s.NetworkChanged(e.IsAvailable);
     });
     public Task StartAll() => Task.WhenAll(Sessions.Select(s => s.StartOrLogin()));
-    public async Task RestartAll() { foreach (var s in Sessions) { await s.Restart(); await Task.Delay(300); } }
+    private bool restarting;
+    // One at a time: the next account only goes down after the previous one is back (or clearly will not be).
+    public async Task RestartAll(Action<AccountSession>? progress=null)
+    {
+        if (restarting) return;
+        restarting=true;
+        try
+        {
+            foreach (var s in Sessions.Where(s => s.Wanted).ToArray())
+            {
+                if (Stopping) return;
+                if (!s.Wanted) continue;
+                progress?.Invoke(s);
+                await s.Restart();
+                for (int i=0, loaded=0; i<60 && loaded<12 && s.Wanted && !Stopping && s.State is not (SessionState.Conectada or SessionState.Falha); i++)
+                {
+                    if (s.State==SessionState.PaginaCarregada) loaded++;
+                    await Task.Delay(500);
+                }
+            }
+        }
+        finally { restarting=false; }
+    }
     public void Dispose() { Stopping = true; NetworkChange.NetworkAvailabilityChanged -= NetworkChanged; foreach (var s in Sessions) s.Dispose(); }
 }
 
@@ -122,15 +144,31 @@ public sealed class AccountSession : Observable, IDisposable
     public int Reconnects { get; private set; }
     public SessionState State { get => state; private set { if (Set(ref state,value)) { Raise(nameof(StatusText)); Raise(nameof(IsConnected)); } } }
     public bool IsConnected => State == SessionState.Conectada;
-    public string StatusText => State switch { SessionState.PaginaCarregada => "Página carregada · login/jogo não verificado", SessionState.Conectada => "WebSocket conectado · atividade não verificada", _ => State.ToString() };
+    public string StatusText => State switch { 
+        SessionState.Parada => "Desligada", SessionState.Inicializando => "Abrindo…", SessionState.Carregando => "Carregando…",
+        SessionState.PaginaCarregada => "Página aberta · entre no jogo", SessionState.Conectada => "Conectada ao jogo",
+        SessionState.Desconectada => "Sem conexão", SessionState.Reconectando => "Reconectando…",
+        SessionState.Falha => "Falhou · reinicie a conta", _ => State.ToString() };
     public string LastError { get => lastError; private set => Set(ref lastError,value); }
     public string Name { get => Account.Name; set { if (string.IsNullOrWhiteSpace(value) || value.Length>40) return; Account.Name=value.Trim(); Raise(); } }
     public string Uptime => connectedAt is { } at ? (DateTimeOffset.UtcNow-at).ToString(@"dd\.hh\:mm\:ss") : "—";
-    public string Activity => "Atividade de jogo: não verificada";
+    private double memoryShare;
+    public double MemoryShare { get=>memoryShare; internal set=>Set(ref memoryShare,value); }
+    private string optimizationResult="—";
+    public string OptimizationResult { get=>optimizationResult; internal set=>Set(ref optimizationResult,value); }
+    private bool lightened;
+    private int optimizing;
+    public bool Lightened { get=>lightened; set { if(Set(ref lightened,value))ApplyMemoryTarget(); } }
+    private void ApplyMemoryTarget()
+    {
+        if(Browser?.CoreWebView2 is not {} core)return;
+        core.MemoryUsageTargetLevel=lightened||optimizing>0?CoreWebView2MemoryUsageTargetLevel.Low:CoreWebView2MemoryUsageTargetLevel.Normal;
+    }
+    public string Activity => "O deck confirma a conexão, não a caçada.";
     private double? privateMb;
     public double? PrivateMb { get=>privateMb; internal set { if(Set(ref privateMb,value)){Raise(nameof(RamLabel));Raise(nameof(Consumption));} } }
     public string RamLabel=>PrivateMb is double mb ? $"{mb:F0} MB" : "—";
-    public string Consumption => $"Memória privada dos renderizadores exclusivos: {RamLabel}. Processos compartilhados entram apenas no total.";
+    public string Consumption => $"Memória só desta conta: {RamLabel}. Processos compartilhados entram apenas no total.";
     public AccountSession(AccountSettings account, SessionManager manager, Store store, DeckSettings settings)
     { Account=account; this.manager=manager; this.store=store; this.settings=settings; }
     private void Transition(SessionState next, string detail)
@@ -159,6 +197,7 @@ public sealed class AccountSession : Observable, IDisposable
             if (!Wanted || manager.Stopping || epoch!=generation) return;
             var core=view.CoreWebView2;
             core.IsMuted=Account.Muted;
+            ApplyMemoryTarget();
             if(manager.TestMode) core.SetVirtualHostNameToFolderMapping("pokeidle.io",Path.Combine(App.DataRoot,"fixture"),CoreWebView2HostResourceAccessKind.DenyCors);
             core.Settings.AreDevToolsEnabled=false;
             core.Settings.AreDefaultContextMenusEnabled=true;
@@ -283,17 +322,16 @@ public sealed class AccountSession : Observable, IDisposable
         if(Browser?.CoreWebView2 is {} core)core.IsMuted=muted;
         Account.Muted=muted;
     }
-    public async Task<bool> Optimize(bool clearCache=true, int delayMs=0)
+    // Returns false when the page answered but the JavaScript collection was unavailable.
+    public async Task<bool> Optimize(int delayMs=0)
     {
         if(Browser?.CoreWebView2 is not {} core)throw new InvalidOperationException();
         if(delayMs>0)await Task.Delay(delayMs);
         if(Browser?.CoreWebView2!=core)throw new InvalidOperationException();
-        if(clearCache)await ClearCache().WaitAsync(TimeSpan.FromSeconds(8));
-        if(Browser?.CoreWebView2!=core)throw new InvalidOperationException();
-        var old=core.MemoryUsageTargetLevel;
-        core.MemoryUsageTargetLevel=CoreWebView2MemoryUsageTargetLevel.Low;
+        optimizing++;
         try
         {
+            ApplyMemoryTarget();
             var hold=Task.Delay(15000);
             bool collected=false;
             try
@@ -309,7 +347,7 @@ public sealed class AccountSession : Observable, IDisposable
             if(Browser?.CoreWebView2!=core)throw new InvalidOperationException();
             return collected;
         }
-        finally { if(Browser?.CoreWebView2==core)core.MemoryUsageTargetLevel=old; }
+        finally { optimizing--; ApplyMemoryTarget(); }
     }
     public void Pulse() => Raise(nameof(Uptime));
     public void Dispose() => Stop(false);

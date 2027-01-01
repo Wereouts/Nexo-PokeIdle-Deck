@@ -1,7 +1,8 @@
 using System.Diagnostics;
 using Deck.Core;
 namespace Deck.Desktop.Services;
-public record ProcessMetric(int Pid,string Role,double PrivateMb,double? Cpu,int Threads,int Handles);
+public record ProcessMetric(int Pid,string Role,double PrivateMb,double? Cpu,int Threads,int Handles)
+{ public string Label { get; init; }=Role; }
 public sealed class Telemetry
 {
     private readonly Dictionary<int,(DateTime Start,TimeSpan Cpu,long Stamp)> previous=[];

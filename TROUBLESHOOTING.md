@@ -24,7 +24,7 @@ Limpar cache usa apenas `DiskCache` e não apaga cookies/storage. Logs exportado
 
 ## Consumo
 
-Confira memória privada e tendência, não apenas working set. GPU e consumo por conta podem estar indisponíveis por ausência de atribuição confiável. CPU normalizada: 100% equivale a todos os processadores lógicos. Primeira amostra é “—”. Alterar perfil só reduz trabalho auxiliar, não estabelece redução do consumo do jogo. Use Exportar diagnóstico local para registrar versões, PIDs, amostra, estados e logs sem credenciais.
+Confira memória privada e tendência, não apenas working set. GPU e consumo por conta podem estar indisponíveis por ausência de atribuição confiável. CPU normalizada: 100% equivale a todos os processadores lógicos. Primeira amostra é “—”. Os modos de economia pedem menos memória ao WebView2, mas não garantem redução. Use Exportar diagnóstico, na página Consumo, para registrar versões, PIDs, amostra, estados e logs sem credenciais.
 
 ## Atualização e inicialização com Windows
 

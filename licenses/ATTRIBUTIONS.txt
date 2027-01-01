@@ -21,3 +21,8 @@ See dotnet-LICENSE.txt, WindowsDesktop-LICENSE.txt, dotnet-THIRD-PARTY-NOTICES.t
 
 SQLite 3.53.4
 Public domain (SQLite-LICENSE.txt).
+
+Jersey 10 and Jersey 15, modified (letter spacing) and renamed Nexo Pixel and Nexo Pixel Title
+Copyright 2023 The Soft Type Project Authors
+SIL Open Font License 1.1 (Jersey10-OFL.txt).
+Source: https://github.com/scfried/soft-type-jersey

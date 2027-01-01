@@ -17,7 +17,7 @@ public partial class App : Application
         try
         {
             var test=e.Args.Contains("--self-test"); var benchmark=e.Args.Contains("--benchmark-local");
-            DataRoot=test?Path.Combine(AppContext.BaseDirectory,"selftest-data"):benchmark?Path.Combine(AppContext.BaseDirectory,"benchmark-data"):File.Exists(Path.Combine(AppContext.BaseDirectory,"portable.flag"))?Path.Combine(AppContext.BaseDirectory,"data"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PokeIdleDeck");
+            DataRoot=test?Path.Combine(AppContext.BaseDirectory,"selftest-data"+SelfTest.Suffix):benchmark?Path.Combine(AppContext.BaseDirectory,"benchmark-data"):File.Exists(Path.Combine(AppContext.BaseDirectory,"portable.flag"))?Path.Combine(AppContext.BaseDirectory,"data"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PokeIdleDeck");
             if(!test && !benchmark && e.Args.Contains("--perfis-originais"))
             {
                 var original=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","portable","data"));

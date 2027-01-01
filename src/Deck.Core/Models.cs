@@ -33,6 +33,10 @@ public sealed class DeckSettings
     public bool ScheduledOptimization { get; set; }
     public int OptimizationMinutes { get; set; } = 5;
     public bool AutoOptimize { get; set; }
+    public bool MemoryLimitEnabled { get; set; }
+    public int MemoryLimitMb { get; set; } = 2500;
+    public bool LightenHidden { get; set; } = true;
+    public bool UltraInBackground { get; set; }
     public bool StartWithWindows { get; set; }
     public int LogDays { get; set; } = 14;
     public int HistoryDays { get; set; } = 7;
@@ -48,10 +52,25 @@ public sealed class DeckSettings
         if (Order is null || !Order.Order().SequenceEqual([1,2,3,4])) throw new InvalidDataException("Ordem de contas inválida.");
         if (!double.IsFinite(Split) || !double.IsFinite(RowSplit) || Split is < .2 or > .8 || RowSplit is < .2 or > .8) throw new InvalidDataException("Proporções inválidas.");
         if (OptimizationMinutes is < 1 or > 1440) throw new InvalidDataException("Escolha um intervalo de 1 a 1440 minutos.");
+        if (MemoryLimitMb is < 500 or > 64000) throw new InvalidDataException("Escolha um limite de 500 a 64000 MB.");
         if (LogDays is < 1 or > 90 || HistoryDays is < 1 or > 30) throw new InvalidDataException("Retenção inválida.");
         foreach (var a in Accounts) if (string.IsNullOrWhiteSpace(a.Name) || a.Name.Length > 40) throw new InvalidDataException("Nomes devem ter 1–40 caracteres.");
         Accounts = Accounts.OrderBy(a => a.Slot).ToArray();
     }
+}
+// What the deck may do to save memory. Nothing here reloads a page or touches the game's timers.
+public static class MemoryPolicy
+{
+    public static readonly TimeSpan LimitCooldown = TimeSpan.FromMinutes(10);
+    public static bool Lighten(PerformanceProfile profile, bool lightenHidden, bool onScreen, bool selected) => profile switch
+    {
+        PerformanceProfile.Normal => lightenHidden && !onScreen,
+        PerformanceProfile.Economico => !onScreen || !selected,
+        _ => true
+    };
+    public static bool LimitReached(DeckSettings settings, ResourceSample sample, DateTimeOffset? lastRun) =>
+        settings.MemoryLimitEnabled && sample.Complete && sample.PrivateMb > settings.MemoryLimitMb &&
+        (lastRun is null || sample.At - lastRun >= LimitCooldown);
 }
 public record ResourceSample(DateTimeOffset At, double PrivateMb, double WorkingSetMb, double? CpuPercent, int Processes, int Threads, int Handles, bool Complete);
 public sealed class RecoveryPolicy
@@ -72,9 +91,9 @@ public sealed class ResourceOptimizer
     public static TimeSpan Interval(PerformanceProfile profile) => TimeSpan.FromSeconds(profile switch { PerformanceProfile.Normal => 2, PerformanceProfile.Economico => 5, PerformanceProfile.UltraEconomico => 15, _ => 30 });
     public string Observe(ResourceSample sample)
     {
-        if (!sample.Complete) return "Amostra parcial: linha de base preservada.";
-        if (baseline.Count < 30) { baseline.Enqueue(sample.PrivateMb); return $"Construindo linha de base: {baseline.Count}/30 amostras."; }
-        return sample.PrivateMb > baseline.Average() * 1.5 ? "Memória acima de 150% da linha de base. Experimente reduzir a coleta; confira tendência e atividade do jogo." : "Consumo dentro da linha de base inicial. Compare sob a mesma carga.";
+        if (!sample.Complete) return "Medição parcial: comparação mantida.";
+        if (baseline.Count < 30) { baseline.Enqueue(sample.PrivateMb); return $"Aprendendo o consumo normal: {baseline.Count} de 30 medições."; }
+        return sample.PrivateMb > baseline.Average() * 1.5 ? "Memória acima do normal. Otimize as abertas ou passe para o modo Econômico." : "Consumo dentro do normal.";
     }
     public void Reset() => baseline.Clear();
 }

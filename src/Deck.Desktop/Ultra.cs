@@ -13,6 +13,7 @@ public partial class MainWindow
 
     void SetupUltra()
     {
+        UltraAll.Content=PixelIcon.Label("bolt","ULTRA 0/4");
         DeckPanel.ContextMenu=UltraMenu(null);
         LeftRail.ContextMenu=UltraMenu(null);
         var timer=new DispatcherTimer { Interval=TimeSpan.FromSeconds(5) };
@@ -109,7 +110,7 @@ public partial class MainWindow
                 if(desired.HasValue && (signal=="wait" || (refresh && signal=="busy"))) pendingUltra[s]=desired.Value;
                 else pendingUltra.Remove(s);
                 var button=ultraButtons[s];
-                button.Content=signal=="on"?"⚡ ULTRA ✓":pendingUltra.ContainsKey(s)?"⚡ ULTRA …":"⚡ ULTRA";
+                button.Content=PixelIcon.Label("bolt",signal=="on"?"ULTRA ligado":pendingUltra.ContainsKey(s)?"ULTRA…":"ULTRA");
                 button.SetResourceReference(Button.ForegroundProperty,signal=="on"?"Accent":"Fg");
                 button.ToolTip=pendingUltra.TryGetValue(s,out var queued)
                     ? (queued?"Ativar":"Desativar")+" ao entrar no jogo"
@@ -121,8 +122,8 @@ public partial class MainWindow
                 }
             }));
             var count=ultraState.Values.Count(x=>x=="on");
-            UltraAll.Content=$"⚡ ULTRA Economia · {count}/4"+(pendingUltra.Count>0?" …":"");
-            UltraAll.ToolTip=$"Alternar nas quatro contas. {pendingUltra.Count} aguardando o jogo.";
+            UltraAll.Content=PixelIcon.Label("bolt",$"ULTRA {count}/4"+(pendingUltra.Count>0?"…":""));
+            UltraAll.ToolTip=$"ULTRA Economia do jogo nas quatro contas. {pendingUltra.Count} aguardando entrar no jogo.";
             if(!refresh || previousPending!=pendingUltra.Count || slots.Any(s=>ultraState[s]=="error"))
             {
                 var failed=slots.Where(s=>ultraState[s]=="error").Select(s=>s.Name).ToArray();

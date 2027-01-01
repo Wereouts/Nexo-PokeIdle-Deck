@@ -10,5 +10,8 @@ Código do deck desenvolvido sem copiar implementações dos repositórios de re
 | SQLitePCLRaw | Apache-2.0; https://github.com/ericsink/SQLitePCL.raw |
 | SQLite 3.53.4 nativo | Domínio público, pacote SQLite referenciado pelo bundle 3.0.5; https://sqlite.org/copyright.html |
 | Serilog / Serilog.Sinks.File | Apache-2.0; https://github.com/serilog/serilog e https://github.com/serilog/serilog-sinks-file |
+| Jersey 10 e Jersey 15 (fontes) | SIL Open Font License 1.1, em `licenses/Jersey10-OFL.txt`; distribuídas como Nexo Pixel e Nexo Pixel Title, com mais espaço entre letras (`scripts/font.js`); https://github.com/scfried/soft-type-jersey |
+
+Os ícones em pixel art da interface foram desenhados para o Nexo.
 
 Versões e hashes de conteúdo resolvidos estão nos `packages.lock.json`. A distribuição inclui as DLLs licenciadas e seus avisos no diretório `licenses`. Sem relação oficial com PokeIdle, Nintendo, Game Freak ou The Pokémon Company. O conteúdo do jogo é carregado do site original.
